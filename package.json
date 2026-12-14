@@ -1,0 +1,15 @@
+{
+  "name": "hermes-desktop-enhancement-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Configurable GUI enhancements for Hermes Desktop (HDEP)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --experimental-vm-modules --test tests/*.test.mjs",
+    "verify": "npm run build && npm run check && npm test"
+  },
+  "devDependencies": { "esbuild": "0.27.2" }
+}

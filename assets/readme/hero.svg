@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
+  <title id="title">HDEP - Hermes Desktop Enhancement Plugin</title>
+  <desc id="description">A modular foundation for Hermes Desktop GUI customization. Source modules build into one plugin.js file loaded by Hermes Desktop. GUI enhancements are not implemented yet.</desc>
+  <rect width="1200" height="480" rx="20" fill="#121820"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+    <g id="identity">
+      <text x="56" y="64" fill="#96a4b3" font-size="22" letter-spacing="3">HERMES DESKTOP / COMMUNITY PLUGIN</text>
+      <text x="50" y="202" fill="#f4f7fa" font-size="140" font-weight="750" letter-spacing="-6">HDEP</text>
+      <text x="56" y="254" fill="#f4f7fa" font-size="32" font-weight="500">Hermes Desktop Enhancement Plugin</text>
+      <text x="56" y="306" fill="#96a4b3" font-size="28">A foundation for GUI customization.</text>
+    </g>
+    <g id="plugin-motif" transform="translate(932 108)" fill="none" stroke-width="3">
+      <rect width="208" height="176" rx="12" stroke="#536579"/>
+      <path d="M0 38H208M44 38V176" stroke="#536579"/>
+      <rect x="13" y="53" width="18" height="18" rx="4" fill="#86dfcb" stroke="none"/>
+      <path d="M67 70H181M67 92H153" stroke="#536579"/>
+      <rect x="65" y="115" width="119" height="37" rx="7" stroke="#86dfcb"/>
+      <path d="M78 133H104M115 133H169" stroke="#86dfcb"/>
+    </g>
+    <g id="delivery-path" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25">
+      <path d="M56 350H1144" stroke="#344354"/>
+      <text x="56" y="406" fill="#96a4b3">src/</text>
+      <path d="M166 398H266M254 390L266 398L254 406" fill="none" stroke="#536579" stroke-width="2"/>
+      <text x="298" y="406" fill="#86dfcb">plugin.js</text>
+      <path d="M480 398H580M568 390L580 398L568 406" fill="none" stroke="#536579" stroke-width="2"/>
+      <text x="612" y="406" fill="#f4f7fa">Hermes Desktop</text>
+      <text x="56" y="448" fill="#96a4b3" font-size="20">PROJECT FOUNDATION · NO GUI CHANGES YET</text>
+    </g>
+  </g>
+</svg>
