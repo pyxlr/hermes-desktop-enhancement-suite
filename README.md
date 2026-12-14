@@ -11,7 +11,7 @@ It targets the interface introduced with Hermes 1.x and uses the public Desktop 
 
 > [!IMPORTANT]
 > **Foundation stage, not a finished customization toolkit.**
-> HDEP currently provides configurable horizontal spacing for the collapsed navigation.
+> HDEP provides configurable navigation spacing and optional hover expansion.
 > Colors, typography, vertical spacing, and expanded navigation remain unchanged.
 > The plugin is opt-in; compatibility with a specific Hermes 1.x release is not yet verified in Desktop.
 
@@ -21,6 +21,7 @@ It targets the interface introduced with Hermes 1.x and uses the public Desktop 
 
 - An HDEP page under **Settings > Plugins** with a navigation-spacing control and reset action.
 - Configurable extra horizontal padding per side, saved locally and applied immediately.
+- Optional hover expansion with separate expand and collapse delays, persisted locally.
 - Independent feature registration with reverse-order cleanup and rollback on initialization failure.
 - One generated `plugin.js` file, with no build tools needed in the installed copy.
 - Tests of the generated artifact and runtime lifecycle, plus CI configuration for Linux, Windows, and macOS.
@@ -70,6 +71,18 @@ The value is extra padding around the unchanged icon button, not the full distan
 Choose **Hermes default** to restore native geometry.
 The default is unchanged until you explicitly save a custom value.
 Native window controls can impose a minimum rail width, particularly on macOS.
+
+For automatic expansion, enable **Enable hover expansion**, then choose **Apply hover settings**.
+Set **Expand delay (ms)** and **Collapse delay (ms)** independently, from 0 to 10000 ms.
+Defaults are 200 ms for expansion and 400 ms for collapse; hover expansion is disabled by default.
+Leaving before the expand delay cancels opening, and returning before the collapse delay keeps the navigation open.
+Only navigation opened by the hover feature closes automatically; manual expansion stays open.
+Keyboard focus inside the navigation prevents automatic collapse until focus leaves.
+The feature uses the native toggle button and does not expand compact windows or the classic shell.
+With hover enabled and the navigation expanded, a pin button appears immediately to the left of Search in its header.
+Choose **Pin sidebar** to keep it open after mouse leave, or **Unpin sidebar** to resume automatic collapse.
+The active pin uses the theme accent and exposes its state to assistive technology.
+Pinning is temporary for the current plugin activation and resets when hover is disabled or the plugin reloads.
 
 HDEP is disabled by default and requires the host's `registerSettingsPage` API.
 To remove it, disable HDEP and delete only its `hdep` directory from the Desktop plugin folder.

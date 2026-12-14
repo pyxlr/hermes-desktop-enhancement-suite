@@ -7,6 +7,8 @@ import { startFeatures } from '../src/runtime.js';
 async function loadArtifact() {
   const code = await readFile(new URL('../dist/hdep/plugin.js', import.meta.url), 'utf8');
   const context = createContext({ document: {
+    querySelector: () => null,
+    documentElement: { dataset: { shell: 'portal' } },
     createElement: () => ({ setAttribute() {}, remove() {} }),
     head: { appendChild() {} },
   } });
@@ -19,9 +21,10 @@ async function loadArtifact() {
     this.setExport('useState', (value) => [value, () => {}]);
     this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
   }, { context });
-  const sdk = new SyntheticModule(['Button', 'Input'], function () {
+  const sdk = new SyntheticModule(['Button', 'Input', 'Switch'], function () {
     this.setExport('Button', 'button');
     this.setExport('Input', 'input');
+    this.setExport('Switch', 'input');
   }, { context });
   const module = new SourceTextModule(code, { context });
   await module.link((specifier) => {
@@ -71,7 +74,7 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.equal(tree.type, 'section');
   assert.equal(tree.props['aria-label'], 'HDEP settings');
   assert.match(JSON.stringify(tree), /Navigation icon spacing/);
-  assert.equal(cleanups.length, 2);
+  assert.equal(cleanups.length, 4);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

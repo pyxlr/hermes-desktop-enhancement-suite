@@ -18,7 +18,7 @@ if (start < 0 || end < 0) throw new Error('Unsupported host CSS: rail geometry s
 const html = (await readFile(resolve(repo, 'tests/navigation-layout.html'), 'utf8'))
   .replace('<script type="module"', `<style>${css.slice(start, end)}</style>\n<script type="module"`);
 await writeFile(resolve(out, 'index.html'), html);
-await writeFile(resolve(out, 'sdk.js'), "export const Button='button'; export const Input='input';\n");
+await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
 import plugin from ${JSON.stringify(resolve(repo, 'dist/hdep/plugin.js'))};
@@ -31,6 +31,9 @@ window.ctx={
     set(key,value){localStorage.setItem('hermes.plugin.hdep.'+key,JSON.stringify(value));}
   }
 };
+const nav=document.querySelector('[data-slot="global-nav"]');
+const badge=nav.querySelector('button'); badge.dataset.slot='global-nav-badge';
+badge.addEventListener('click',()=>{nav.dataset.collapsed=nav.dataset.collapsed==='true'?'false':'true';nav.style.width=nav.dataset.collapsed==='true'?'80px':'200px';});
 plugin.register(window.ctx);
 window.navigation=window.pages[0].render().props.navigation;
 createRoot(document.getElementById('settings')).render(window.pages[0].render());
