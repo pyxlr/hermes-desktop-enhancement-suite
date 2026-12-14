@@ -24,10 +24,35 @@ Use the host's theme tokens instead of hardcoded colors.
 
 ## Scope and acceptance
 
-The initial feature list is empty.
-The settings page reports that state without exposing nonfunctional controls.
+The navigation-spacing controller is scoped to one plugin activation and shared with its settings page.
+It overrides only collapsed redesign geometry through an owned stylesheet, using `:has()` to keep the host's rail-width token aligned with the painted rail.
+Expanded navigation, live dragging, and the classic shell fall through to native geometry.
+The native window-control clearance remains a minimum width.
+Disable removes the stylesheet without changing native settings or DOM ownership.
+Preference writes are checked by readback before applying new geometry.
 Do not install or enable repository builds in the running Desktop without a separate request.
 
 For each future enhancement, verify the generated artifact, settings persistence, disable cleanup, and hot reload.
 For layout changes, also test both shells, interface modes, small windows, and long content.
 Record real Desktop verification separately from fixture-based tests.
+
+## Optional Chromium geometry tests
+
+These tests require a Hermes source checkout with its existing React dependencies, and the `agent-browser` CLI.
+They are separate from the dependency-light default test suite.
+Pass an explicit host checkout and scratch output directory; do not prepare the fixture in a live Desktop plugin folder.
+
+```sh
+npm run build
+node scripts/prepare-navigation-fixture.mjs "$HERMES_SOURCE_ROOT" "$TMPDIR/hdep-navigation"
+python3 -m http.server 8766 --bind 127.0.0.1 --directory "$TMPDIR/hdep-navigation"
+```
+
+In another terminal, run:
+
+```sh
+node tests/navigation-browser.mjs http://127.0.0.1:8766
+```
+
+The fixture uses actual host rail CSS, real React, synthetic navigation content, and native-element substitutes for SDK controls.
+It is not a full Desktop E2E test.

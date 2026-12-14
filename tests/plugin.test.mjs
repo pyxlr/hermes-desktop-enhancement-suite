@@ -6,16 +6,28 @@ import { startFeatures } from '../src/runtime.js';
 
 async function loadArtifact() {
   const code = await readFile(new URL('../dist/hdep/plugin.js', import.meta.url), 'utf8');
-  const context = createContext({});
+  const context = createContext({ document: {
+    createElement: () => ({ setAttribute() {}, remove() {} }),
+    head: { appendChild() {} },
+  } });
   const element = (type, props) => ({ type, props });
   const react = new SyntheticModule(['jsx', 'jsxs'], function () {
     this.setExport('jsx', element);
     this.setExport('jsxs', element);
   }, { context });
+  const hooks = new SyntheticModule(['useState', 'useSyncExternalStore'], function () {
+    this.setExport('useState', (value) => [value, () => {}]);
+    this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
+  }, { context });
+  const sdk = new SyntheticModule(['Button', 'Input'], function () {
+    this.setExport('Button', 'button');
+    this.setExport('Input', 'input');
+  }, { context });
   const module = new SourceTextModule(code, { context });
   await module.link((specifier) => {
-    assert.equal(specifier, 'react/jsx-runtime', 'Artifact contains an unexpected runtime import');
-    return react;
+    const allowed = { 'react/jsx-runtime': react, react: hooks, '@hermes/plugin-sdk': sdk };
+    assert.ok(allowed[specifier], 'Artifact contains an unexpected runtime import');
+    return allowed[specifier];
   });
   await module.evaluate();
   return module.namespace.default;
@@ -24,10 +36,15 @@ async function loadArtifact() {
 function fixture() {
   const pages = [];
   const cleanups = [];
+  const storage = new Map();
   return {
     pages,
     cleanups,
     ctx: {
+      storage: {
+        get: (key, fallback) => storage.has(key) ? storage.get(key) : fallback,
+        set: (key, value) => storage.set(key, value),
+      },
       registerSettingsPage(page) { pages.push(page); },
       onDispose(cleanup) { cleanups.push(cleanup); },
     },
@@ -53,10 +70,9 @@ test('built artifact registers a renderable settings page without extra capabili
   const tree = element.type(element.props);
   assert.equal(tree.type, 'section');
   assert.equal(tree.props['aria-label'], 'HDEP settings');
-  assert.match(JSON.stringify(tree), /No GUI enhancements are configured yet/);
-  assert.equal(cleanups.length, 1);
-  cleanups[0]();
-  cleanups[0]();
+  assert.match(JSON.stringify(tree), /Navigation icon spacing/);
+  assert.equal(cleanups.length, 2);
+  for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 
 test('built artifact fails clearly on an unsupported host', async () => {

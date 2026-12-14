@@ -1,7 +1,7 @@
 # Hermes Desktop Enhancement Plugin
 
 <p>
-  <img src="assets/readme/hero.svg" width="100%" alt="HDEP: a modular foundation for Hermes Desktop GUI customization, built from source into one plugin.js file. No GUI enhancements are implemented yet.">
+  <img src="assets/readme/hero.svg" width="100%" alt="HDEP: configurable navigation spacing for Hermes Desktop, built from source into one plugin.js file.">
 </p>
 
 HDEP is a standalone community plugin for bringing configurable GUI changes to Hermes Desktop's redesigned interface.
@@ -11,23 +11,23 @@ It targets the interface introduced with Hermes 1.x and uses the public Desktop 
 
 > [!IMPORTANT]
 > **Foundation stage, not a finished customization toolkit.**
-> Version `0.1.0` provides a settings page and the runtime for future enhancements.
-> It does not change layout, colors, typography, or existing Hermes settings.
+> HDEP currently provides configurable horizontal spacing for the collapsed navigation.
+> Colors, typography, vertical spacing, and expanded navigation remain unchanged.
 > The plugin is opt-in; compatibility with a specific Hermes 1.x release is not yet verified in Desktop.
 
 ## Current scope
 
 **Available now**
 
-- An HDEP page under **Settings > Plugins**, with no placeholder controls.
+- An HDEP page under **Settings > Plugins** with a navigation-spacing control and reset action.
+- Configurable extra horizontal padding per side, saved locally and applied immediately.
 - Independent feature registration with reverse-order cleanup and rollback on initialization failure.
 - One generated `plugin.js` file, with no build tools needed in the installed copy.
 - Tests of the generated artifact and runtime lifecycle, plus CI configuration for Linux, Windows, and macOS.
 
 **Not implemented yet**
 
-GUI enhancements and their configuration.
-The feature registry is intentionally empty until individual changes are specified.
+Other GUI enhancements and their configuration.
 There is no published release or verified before-and-after GUI showcase.
 
 ## Get started
@@ -64,7 +64,12 @@ The directory must be named `hdep`, matching the plugin ID.
 
 Rescan the plugin inventory or run **Reload desktop plugins** if HDEP has not appeared.
 Enable **Hermes Desktop Enhancement Plugin**, then open **Settings > Plugins > HDEP**.
-The page should report that no GUI enhancements are configured yet.
+Set **Horizontal padding per side (px)** to a value between 0 and 24, then choose **Apply**.
+Start with **4 px** for a compact rail.
+The value is extra padding around the unchanged icon button, not the full distance from the glyph to the rail edge.
+Choose **Hermes default** to restore native geometry.
+The default is unchanged until you explicitly save a custom value.
+Native window controls can impose a minimum rail width, particularly on macOS.
 
 HDEP is disabled by default and requires the host's `registerSettingsPage` API.
 To remove it, disable HDEP and delete only its `hdep` directory from the Desktop plugin folder.
@@ -97,12 +102,15 @@ See the [architecture guide](docs/architecture.md) for the registration contract
 
 ## Verification boundaries
 
-Local verification passes all seven tests, covering plugin identity, opt-in registration, settings-page output, unsupported hosts, and cleanup success and failure paths.
+Local verification covers plugin identity, opt-in registration, settings-page output, validation, persistence failures, and cleanup success and failure paths.
 The tests execute the built file with a minimal React substitute and a plugin-context fixture.
-They do **not** prove Electron rendering, live activation, hot reload, or compatibility across Hermes releases.
+Additional isolated Chromium tests use current Hermes navigation CSS and real React, with SDK controls substituted by native elements.
+They cover collapsed geometry, unchanged vertical spacing, expanded and dragging states, native window clearance, classic-shell fallback, reload, reset, and cleanup.
+These tests do **not** prove Electron rendering, live activation, or compatibility across Hermes releases.
 The cross-platform CI workflow is configured, not yet a published CI result.
 
-HDEP currently makes no network requests, accesses no filesystem, and writes no persistent settings at runtime.
+HDEP makes no network requests and accesses no filesystem at runtime.
+The navigation preference is stored through plugin-scoped `ctx.storage`; native Hermes settings are not rewritten.
 Desktop plugins run with renderer authority and are **not sandboxed**.
 Review a plugin's source before enabling it.
 
