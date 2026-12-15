@@ -6,6 +6,7 @@ import { startFeatures } from './runtime.js';
 import { createNavigationSpacing } from './features/navigation-spacing.js';
 import { createNavigationHover } from './features/navigation-hover.js';
 import { mountNavigationPin } from './features/navigation-pin.js';
+import { createSessionShiftPin } from './features/session-shift-pin.js';
 
 export default {
   id: PLUGIN_ID,
@@ -22,10 +23,13 @@ export default {
     ctx.onDispose(() => hover.dispose());
     hover.mount(document);
     ctx.onDispose(mountNavigationPin(document, hover));
+    const shiftPin = createSessionShiftPin(ctx);
+    ctx.onDispose(() => shiftPin.dispose());
+    shiftPin.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDEP',
-      render: () => jsx(SettingsPage, { navigation, hover }),
+      render: () => jsx(SettingsPage, { navigation, hover, shiftPin }),
     });
     startFeatures(ctx, features);
   },

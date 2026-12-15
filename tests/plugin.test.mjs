@@ -74,7 +74,7 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.equal(tree.type, 'section');
   assert.equal(tree.props['aria-label'], 'HDEP settings');
   assert.match(JSON.stringify(tree), /Navigation icon spacing/);
-  assert.equal(cleanups.length, 4);
+  assert.equal(cleanups.length, 5);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

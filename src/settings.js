@@ -3,8 +3,9 @@ import { PLUGIN_NAME } from './metadata.js';
 import { useState, useSyncExternalStore } from 'react';
 import { Button, Input } from '@hermes/plugin-sdk';
 import { HoverSettings } from './hover-settings.js';
+import { SessionGestureSettings } from './session-gesture-settings.js';
 
-export function SettingsPage({ navigation, hover }) {
+export function SettingsPage({ navigation, hover, shiftPin }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
   const error = useSyncExternalStore(navigation.subscribe, navigation.getError);
   const [draft, setDraft] = useState(null);
@@ -55,6 +56,7 @@ export function SettingsPage({ navigation, hover }) {
       }),
       error ? jsx('p', { role: 'alert', className: 'mt-3 text-sm', children: error }) : null,
       jsx(HoverSettings, { hover }),
+      jsx(SessionGestureSettings, { shiftPin }),
     ],
   });
 }

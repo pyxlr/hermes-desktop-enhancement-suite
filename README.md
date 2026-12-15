@@ -84,6 +84,12 @@ Choose **Pin sidebar** to keep it open after mouse leave, or **Unpin sidebar** t
 The active pin uses the theme accent and exposes its state to assistive technology.
 Pinning is temporary for the current plugin activation and resets when hover is disabled or the plugin reloads.
 
+Under **Chat sidebar shortcuts**, enable **Pin chats with Shift + left click** to forward the gesture directly to the native redesigned session-row action.
+Shift-click again to unpin the chat; Ctrl, Alt and Meta combinations remain native.
+The option is disabled by default and does not affect individual messages inside a conversation.
+It requires the host's native Shift-click row handler and preserves its owner-qualified persistence and pending-write guards.
+The browser fixture verifies child-click interception and exactly one native toggle; the user's live failure mechanism is not yet confirmed.
+
 HDEP is disabled by default and requires the host's `registerSettingsPage` API.
 To remove it, disable HDEP and delete only its `hdep` directory from the Desktop plugin folder.
 
