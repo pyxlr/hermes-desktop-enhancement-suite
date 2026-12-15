@@ -115,6 +115,14 @@ The shortcut requires Hermes's native Shift-click row handler.
 HDES forwards the gesture rather than implementing its own chat-pinning storage.
 The tab shortcut requires a native pin action; unavailable actions are not replaced with a custom storage write.
 
+### New chat icon in the Chats header
+
+Under **Chats Sidebar**, enable **Show new chat as a header icon**.
+HDES hides the native New chat text button and adds its icon first in the Chats header, before Read, Filter and Search.
+The icon forwards clicks to the native button, preserving Hermes's selected agent and chat creation behavior.
+An existing agent picker remains available in its original row.
+The option is disabled by default; disabling or unloading HDES restores the original row.
+
 ## Migrate from HDEP
 
 The project is now **Hermes Desktop Enhancement Suite (HDES)**.
