@@ -24,6 +24,15 @@ try {
     const read=document.createElement('button');read.textContent='Read';actions.insertBefore(read,icon);await wait();
     if(actions.firstElementChild!==icon)throw Error('New chat must stay first when Read appears');
     if(icon.getAttribute('aria-label')!=='Neuer Chat'||!icon.querySelector('svg'))throw Error('Accessible icon missing');
+    const input=document.querySelector('input[aria-label="New chat icon background color"]');
+    if(!input||input.type!=='color')throw Error('Color picker missing');
+    const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+    setter.call(input,'#112233');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));await wait();
+    setter.call(input,'#ffffff');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));await wait();
+    if(model.getColor()!=='#ffffff'||getComputedStyle(icon).backgroundColor!=='rgb(255, 255, 255)'||getComputedStyle(icon).color!=='rgb(0, 0, 0)')throw Error('Picker did not apply light background');
+    model.setColor('#000000');await wait();
+    if(getComputedStyle(icon).color!=='rgb(255, 255, 255)')throw Error('Dark background contrast failed');
+    model.setColor(null);await wait();if(icon.style.backgroundColor||icon.style.color)throw Error('Color reset failed');
     if(getComputedStyle(source).display!=='none')throw Error('Text action not hidden');
     if(getComputedStyle(source.parentElement).display!=='none')throw Error('Empty row not hidden');
     icon.click();if(calls!==1)throw Error('Native action not called exactly once');

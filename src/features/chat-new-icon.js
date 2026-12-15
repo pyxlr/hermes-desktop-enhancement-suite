@@ -1,7 +1,17 @@
 export const NEW_CHAT_ICON_KEY = 'chat-new-icon.v1';
+export const NEW_CHAT_COLOR_KEY = 'chat-new-icon-color.v1';
+const validColor = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+const foreground = (color) => {
+  const channels = [1, 3, 5].map((offset) => parseInt(color.slice(offset, offset + 2), 16) / 255)
+    .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return luminance > 0.179 ? '#000000' : '#ffffff';
+};
 
 export function createChatNewIcon(ctx) {
   let enabled = ctx.storage.get(NEW_CHAT_ICON_KEY, false) === true;
+  const savedColor = ctx.storage.get(NEW_CHAT_COLOR_KEY, null);
+  let color = validColor(savedColor) ? savedColor.toLowerCase() : null;
   let error = '';
   let document;
   let observer;
@@ -51,6 +61,12 @@ export function createChatNewIcon(ctx) {
         button.setAttribute('aria-label', label); button.title = label;
       }
       if (button.disabled !== source.disabled) button.disabled = source.disabled;
+      if (color) {
+        button.style.setProperty('background-color', color, 'important');
+        button.style.setProperty('color', foreground(color), 'important');
+      } else {
+        button.style.removeProperty('background-color'); button.style.removeProperty('color');
+      }
       if (actions.firstElementChild !== button) {
         actions.insertBefore(button, actions.firstChild);
       }
@@ -70,6 +86,19 @@ html[data-shell="portal"] .portal-sidebar:has([data-hdes="new-chat-icon"]) [data
   };
   return {
     getSnapshot: () => enabled,
+    getColor: () => color,
+    setColor(value) {
+      if (disposed) return false;
+      if (value !== null && !validColor(value)) {
+        error = 'Choose a color in #RRGGBB format.'; publish(); return false;
+      }
+      const next = value === null ? null : value.toLowerCase();
+      try {
+        ctx.storage.set(NEW_CHAT_COLOR_KEY, next);
+        if (ctx.storage.get(NEW_CHAT_COLOR_KEY, undefined) !== next) throw Error('Preference was not saved');
+        color = next; error = ''; if (document && enabled) sync(); publish(); return true;
+      } catch { error = 'New chat icon color could not be saved.'; publish(); return false; }
+    },
     getError: () => error,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     set(value) {

@@ -1,7 +1,7 @@
 # Hermes Desktop Enhancement Suite
 
 <p>
-  <img src="assets/readme/hero.svg" width="100%" alt="HDES: navigation spacing, hover expansion, and chat pinning for Hermes Desktop. Source modules build into one plugin.js file.">
+  <img src="assets/readme/hdes-banner.svg" width="100%" alt="HDES - Hermes Desktop Enhancement Suite. Navigation spacing, hover expansion, and chat shortcuts. Illustrative navigation, not a product screenshot.">
 </p>
 
 HDES adds navigation spacing, hover expansion, and a Shift-click chat-pinning shortcut to Hermes Desktop's redesigned interface.
@@ -44,7 +44,7 @@ npm ci
 npm run verify
 ```
 
-The output is `dist/hdes/plugin.js`.
+The output is `hdes/plugin.js`.
 Only this generated file is needed in the installed copy; no Node.js or build tools are needed on the Desktop computer.
 Hermes supplies React and the Plugin SDK at runtime.
 
@@ -129,7 +129,7 @@ The project is now **Hermes Desktop Enhancement Suite (HDES)**.
 The plugin ID changed from `hdep` to `hdes`, so Hermes treats it as a separate plugin.
 
 1. Note your existing settings and disable the old HDEP entry.
-2. Build HDES and copy `dist/hdes/plugin.js` into `<desktop-plugin-root>/hdes/plugin.js`.
+2. Build HDES and copy `hdes/plugin.js` into `<desktop-plugin-root>/hdes/plugin.js`.
 3. Rescan or reload Desktop plugins, then enable **Hermes Desktop Enhancement Suite**.
 4. Reapply your preferences under **Settings > Plugins > HDES**.
 5. Remove only the old `<desktop-plugin-root>/hdep/` directory when you no longer need it.
@@ -158,7 +158,7 @@ src/
 └── features/          Enhancement controllers and registration
 scripts/               Build and syntax checks
 tests/                 Artifact and lifecycle tests
-dist/hdes/plugin.js    Generated installable file
+hdes/plugin.js        Generated installable file
 ```
 
 Add each enhancement as an independent module in `src/features/`.
