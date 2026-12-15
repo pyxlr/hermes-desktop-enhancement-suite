@@ -5,7 +5,7 @@
 Keep source modules in `src/` and generate one ESM artifact with esbuild.
 Only `@hermes/plugin-sdk`, `react`, and `react/jsx-runtime` may remain external imports.
 Do not edit generated artifacts manually.
-The plugin ID is `hdep`, so the installed directory is also named `hdep`.
+The plugin ID is `hdes`, so the installed directory is also named `hdes`.
 
 ## Enhancements
 
@@ -44,8 +44,8 @@ Pass an explicit host checkout and scratch output directory; do not prepare the 
 
 ```sh
 npm run build
-node scripts/prepare-navigation-fixture.mjs "$HERMES_SOURCE_ROOT" "$TMPDIR/hdep-navigation"
-python3 -m http.server 8766 --bind 127.0.0.1 --directory "$TMPDIR/hdep-navigation"
+node scripts/prepare-navigation-fixture.mjs "$HERMES_SOURCE_ROOT" "$TMPDIR/hdes-navigation"
+python3 -m http.server 8766 --bind 127.0.0.1 --directory "$TMPDIR/hdes-navigation"
 ```
 
 In another terminal, run:

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 const url = process.argv[2];
 if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(url ?? '')) throw new Error('Provide an isolated fixture URL.');
 function run(...args) {
-  const result = spawnSync('agent-browser', ['--session', 'hdep-hover-tests', ...args], { encoding: 'utf8' });
+  const result = spawnSync('agent-browser', ['--session', 'hdes-hover-tests', ...args], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return result.stdout;
 }
@@ -29,15 +29,15 @@ console.log(run('eval', `(async()=>{
   leave(); await wait(180); if(nav.dataset.collapsed!=='true')throw Error('Did not collapse');
   document.querySelector('[data-slot="global-nav-badge"]').click();
   enter(); leave(); await wait(180); if(nav.dataset.collapsed!=='false')throw Error('Manual expansion collapsed');
-  const pin=document.querySelector('[data-hdep="navigation-pin"]');
-  const search=nav.querySelector('.portal-nav-search-btn:not([data-hdep])');
+  const pin=document.querySelector('[data-hdes="navigation-pin"]');
+  const search=nav.querySelector('.portal-nav-search-btn:not([data-hdes])');
   if(!pin || pin.nextElementSibling!==search)throw Error('Pin placement');
   pin.click();
   if(pin.getAttribute('aria-pressed')!=='true')throw Error('Pin state');
   leave(); await wait(180); if(nav.dataset.collapsed!=='false')throw Error('Pinned collapse');
   pin.click(); await wait(180); if(nav.dataset.collapsed!=='true')throw Error('Unpin collapse');
   window.cleanups.forEach(fn=>fn());
-  if(document.querySelector('[data-hdep="navigation-pin"]'))throw Error('Pin cleanup');
+  if(document.querySelector('[data-hdes="navigation-pin"]'))throw Error('Pin cleanup');
   return 'PASS: settings, delays, cancellation, manual expansion, pin placement, pin, unpin, cleanup';
 })()`));
 run('open', url);

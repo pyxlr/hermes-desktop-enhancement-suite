@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 const url = process.argv[2];
 if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(url ?? '')) throw Error('Provide an isolated fixture URL');
 function run(...args) {
-  const result = spawnSync('agent-browser', ['--session', 'hdep-shift-pin-tests', ...args], { encoding: 'utf8' });
+  const result = spawnSync('agent-browser', ['--session', 'hdes-shift-pin-tests', ...args], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout); return result.stdout;
 }
 run('open', url); run('wait', '--fn', 'window.ready === true');

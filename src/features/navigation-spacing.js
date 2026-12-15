@@ -46,7 +46,7 @@ export function createNavigationSpacing(ctx) {
     mount(document) {
       if (disposed || style) return;
       style = document.createElement('style');
-      style.setAttribute('data-hdep', 'navigation-spacing');
+      style.setAttribute('data-hdes', 'navigation-spacing');
       style.textContent = navigationSpacingCSS(spacing);
       document.head.appendChild(style);
     },

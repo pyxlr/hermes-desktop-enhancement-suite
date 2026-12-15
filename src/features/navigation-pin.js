@@ -13,7 +13,7 @@ export function mountNavigationPin(document, hover) {
       button?.remove();
       button = document.createElement('button');
       button.type = 'button';
-      button.dataset.hdep = 'navigation-pin';
+      button.dataset.hdes = 'navigation-pin';
       button.className = search.className;
       button.style.flexShrink = '0';
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

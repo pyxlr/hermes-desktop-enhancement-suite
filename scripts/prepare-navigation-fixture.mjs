@@ -21,14 +21,14 @@ await writeFile(resolve(out, 'index.html'), html);
 await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
-import plugin from ${JSON.stringify(resolve(repo, 'dist/hdep/plugin.js'))};
+import plugin from ${JSON.stringify(resolve(repo, 'dist/hdes/plugin.js'))};
 window.pages=[]; window.cleanups=[];
 window.ctx={
   registerSettingsPage(page){window.pages.push(page);},
   onDispose(fn){window.cleanups.push(fn);},
   storage:{
-    get(key,fallback){const raw=localStorage.getItem('hermes.plugin.hdep.'+key);return raw===null?fallback:JSON.parse(raw);},
-    set(key,value){localStorage.setItem('hermes.plugin.hdep.'+key,JSON.stringify(value));}
+    get(key,fallback){const raw=localStorage.getItem('hermes.plugin.hdes.'+key);return raw===null?fallback:JSON.parse(raw);},
+    set(key,value){localStorage.setItem('hermes.plugin.hdes.'+key,JSON.stringify(value));}
   }
 };
 const nav=document.querySelector('[data-slot="global-nav"]');

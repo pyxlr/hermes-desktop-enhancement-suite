@@ -7,7 +7,7 @@ if (!url || !/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(url)) {
   throw new Error('Provide the isolated fixture URL: node tests/navigation-browser.mjs http://127.0.0.1:<port>');
 }
 function run(...args) {
-  const result = spawnSync('agent-browser', ['--session', 'hdep-navigation-tests', ...args], { encoding: 'utf8' });
+  const result = spawnSync('agent-browser', ['--session', 'hdes-navigation-tests', ...args], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return result.stdout;
 }
@@ -26,7 +26,7 @@ console.log(evaluate(`
   const beforeY=glyphs.map(el=>el.getBoundingClientRect().y);
   if(nav.getBoundingClientRect().width!==48) throw Error('Custom width');
   for(const icon of glyphs) if(icon.getBoundingClientRect().x!==14 || icon.getBoundingClientRect().width!==20) throw Error('Icon alignment');
-  if(localStorage.getItem('hermes.plugin.hdep.navigation-icon-spacing.v1')!=='4') throw Error('Persistence');
+  if(localStorage.getItem('hermes.plugin.hdes.navigation-icon-spacing.v1')!=='4') throw Error('Persistence');
   nav.dataset.collapsed='false'; nav.style.width='200px'; nav.style.setProperty('--nav-p','1');
   document.documentElement.style.setProperty('--portal-rail-width','200px');
   if(nav.getBoundingClientRect().width!==200) throw Error('Expanded navigation changed');
@@ -46,7 +46,7 @@ console.log(evaluate(`
   if(glyphs[0].getBoundingClientRect().x!==14) throw Error('Unread count moves icon');
   if(glyphs.some((el,i)=>el.getBoundingClientRect().y!==beforeY[i])) throw Error('Vertical spacing changed');
   window.cleanups.forEach(fn=>fn());
-  if(document.querySelector('[data-hdep="navigation-spacing"]')) throw Error('Style leaked on disable');
+  if(document.querySelector('[data-hdes="navigation-spacing"]')) throw Error('Style leaked on disable');
   if(nav.getBoundingClientRect().width!==80) throw Error('Native width not restored');
   return 'PASS: alignment, vertical geometry, expanded, dragging, native chrome, classic, unread count, cleanup';
 `));

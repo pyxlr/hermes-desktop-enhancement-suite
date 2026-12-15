@@ -5,7 +5,7 @@ import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
 import { startFeatures } from '../src/runtime.js';
 
 async function loadArtifact() {
-  const code = await readFile(new URL('../dist/hdep/plugin.js', import.meta.url), 'utf8');
+  const code = await readFile(new URL('../dist/hdes/plugin.js', import.meta.url), 'utf8');
   const context = createContext({ document: {
     querySelector: () => null,
     documentElement: { dataset: { shell: 'portal' } },
@@ -56,8 +56,8 @@ function fixture() {
 
 test('built artifact exports the stable, opt-in plugin contract', async () => {
   const plugin = await loadArtifact();
-  assert.equal(plugin.id, 'hdep');
-  assert.equal(plugin.name, 'Hermes Desktop Enhancement Plugin');
+  assert.equal(plugin.id, 'hdes');
+  assert.equal(plugin.name, 'Hermes Desktop Enhancement Suite');
   assert.equal(plugin.defaultEnabled, false);
   assert.equal(typeof plugin.register, 'function');
 });
@@ -68,11 +68,11 @@ test('built artifact registers a renderable settings page without extra capabili
   plugin.register(ctx);
   assert.equal(pages.length, 1);
   assert.equal(pages[0].id, 'settings');
-  assert.equal(pages[0].title, 'HDEP');
+  assert.equal(pages[0].title, 'HDES');
   const element = pages[0].render();
   const tree = element.type(element.props);
   assert.equal(tree.type, 'section');
-  assert.equal(tree.props['aria-label'], 'HDEP settings');
+  assert.equal(tree.props['aria-label'], 'HDES settings');
   assert.match(JSON.stringify(tree), /Navigation icon spacing/);
   assert.equal(cleanups.length, 5);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }

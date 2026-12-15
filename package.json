@@ -1,9 +1,9 @@
 {
-  "name": "hermes-desktop-enhancement-plugin",
+  "name": "hermes-desktop-enhancement-suite",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Configurable GUI enhancements for Hermes Desktop (HDEP)",
+  "description": "Configurable GUI enhancements for Hermes Desktop (HDES)",
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -12,7 +12,7 @@ export function startFeatures(ctx, features) {
         errors.push(error);
       }
     }
-    if (errors.length) throw new AggregateError(errors, 'HDEP cleanup failed');
+    if (errors.length) throw new AggregateError(errors, 'HDES cleanup failed');
   };
 
   ctx.onDispose(dispose);
@@ -25,7 +25,7 @@ export function startFeatures(ctx, features) {
     try {
       dispose();
     } catch (cleanupError) {
-      throw new AggregateError([error, cleanupError], 'HDEP initialization failed');
+      throw new AggregateError([error, cleanupError], 'HDES initialization failed');
     }
     throw error;
   }

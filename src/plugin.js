@@ -14,7 +14,7 @@ export default {
   defaultEnabled: false,
   register(ctx) {
     if (typeof ctx.registerSettingsPage !== 'function') {
-      throw new Error('HDEP requires the Hermes Desktop plugin settings-page API.');
+      throw new Error('HDES requires the Hermes Desktop plugin settings-page API.');
     }
     const navigation = createNavigationSpacing(ctx);
     ctx.onDispose(() => navigation.dispose());
@@ -28,7 +28,7 @@ export default {
     shiftPin.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
-      title: 'HDEP',
+      title: 'HDES',
       render: () => jsx(SettingsPage, { navigation, hover, shiftPin }),
     });
     startFeatures(ctx, features);

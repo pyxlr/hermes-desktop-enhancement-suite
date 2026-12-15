@@ -11,7 +11,7 @@ export function SettingsPage({ navigation, hover, shiftPin }) {
   const [draft, setDraft] = useState(null);
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
-    'aria-label': 'HDEP settings',
+    'aria-label': 'HDES settings',
     children: [
       jsx('h2', { className: 'text-lg font-medium', children: PLUGIN_NAME }),
       jsx('p', {
@@ -38,7 +38,7 @@ export function SettingsPage({ navigation, hover, shiftPin }) {
               placeholder: 'Hermes default',
               value: draft ?? (spacing === null ? '' : String(spacing)),
               onChange: (event) => setDraft(event.target.value),
-              'aria-describedby': 'hdep-navigation-help',
+              'aria-describedby': 'hdes-navigation-help',
               'aria-invalid': Boolean(error),
             })],
           }),
@@ -50,7 +50,7 @@ export function SettingsPage({ navigation, hover, shiftPin }) {
         ],
       }),
       jsx('p', {
-        id: 'hdep-navigation-help', className: 'mt-3 text-sm',
+        id: 'hdes-navigation-help', className: 'mt-3 text-sm',
         style: { color: 'var(--ui-text-secondary)' },
         children: '0–24 px. Applied immediately and saved locally. Expanded navigation stays unchanged. Native window controls may require a wider rail.',
       }),
