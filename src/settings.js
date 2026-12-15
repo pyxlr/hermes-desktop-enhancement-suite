@@ -5,15 +5,14 @@ import { Button, Input } from '@hermes/plugin-sdk';
 import { HoverSettings } from './hover-settings.js';
 import { SessionGestureSettings } from './session-gesture-settings.js';
 
-export function SettingsPage({ navigation, hover, shiftPin }) {
+function NavigationSettings({ navigation }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
   const error = useSyncExternalStore(navigation.subscribe, navigation.getError);
   const [draft, setDraft] = useState(null);
   return jsxs('section', {
-    className: 'h-full overflow-auto p-4',
-    'aria-label': 'HDES settings',
+    className: 'flex flex-col gap-2',
+    style: { display: 'flex', flexDirection: 'column', gap: '8px' },
     children: [
-      jsx('h2', { className: 'text-lg font-medium', children: PLUGIN_NAME }),
       jsx('p', {
         className: 'mt-2 text-sm',
         style: { color: 'var(--ui-text-secondary)' },
@@ -55,8 +54,44 @@ export function SettingsPage({ navigation, hover, shiftPin }) {
         children: '0–24 px. Applied immediately and saved locally. Expanded navigation stays unchanged. Native window controls may require a wider rail.',
       }),
       error ? jsx('p', { role: 'alert', className: 'mt-3 text-sm', children: error }) : null,
-      jsx(HoverSettings, { hover }),
-      jsx(SessionGestureSettings, { shiftPin }),
+    ],
+  });
+}
+
+function SettingsGroup({ id, title, children }) {
+  return jsxs('section', {
+    'aria-labelledby': id,
+    className: 'min-w-0 flex flex-col gap-4 rounded-lg border p-4',
+    style: { display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px',
+      border: '1px solid var(--ui-stroke-secondary)', borderRadius: '8px', minWidth: 0 },
+    children: [jsx('h3', { id, className: 'text-base font-medium', children: title }), children],
+  });
+}
+
+const hint = (text) => jsx('p', {
+  className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
+});
+
+export function SettingsPage({ navigation, hover, shiftPin }) {
+  return jsxs('section', {
+    className: 'h-full overflow-auto p-4',
+    'aria-label': 'HDES settings',
+    children: [
+      jsx('h2', { className: 'text-lg font-medium', children: PLUGIN_NAME }),
+      jsxs('div', { className: 'mt-4 flex flex-col gap-4',
+        style: { display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '16px' }, children: [
+        jsx(SettingsGroup, { id: 'hdes-general', title: 'General', children:
+          hint('No settings for this area yet.') }),
+        jsxs(SettingsGroup, { id: 'hdes-left-sidebar', title: 'Left Sidebar', children: [
+          jsx(NavigationSettings, { navigation }), jsx(HoverSettings, { hover }),
+        ] }),
+        jsx(SettingsGroup, { id: 'hdes-chats-sidebar', title: 'Chats Sidebar', children:
+          jsx(SessionGestureSettings, { shiftPin }) }),
+        jsx(SettingsGroup, { id: 'hdes-chat', title: 'Chat', children:
+          hint('Chat tab pin shortcuts are configured in Chats Sidebar. Individual messages are unaffected.') }),
+        jsx(SettingsGroup, { id: 'hdes-right-sidebar', title: 'Right Sidebar', children:
+          hint('No settings for this area yet.') }),
+      ] }),
     ],
   });
 }

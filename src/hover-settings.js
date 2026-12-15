@@ -10,6 +10,7 @@ export function HoverSettings({ hover }) {
   const update = (key, next) => setDraft({ ...value, [key]: next });
   return jsxs('form', {
     className: 'mt-6 flex flex-col gap-3',
+    style: { display: 'flex', flexDirection: 'column', gap: '12px' },
     onSubmit: (event) => { event.preventDefault(); if (hover.set(value)) setDraft(null); },
     children: [
       jsx('h3', { className: 'text-base font-medium', children: 'Expand navigation on hover' }),

@@ -73,7 +73,25 @@ test('built artifact registers a renderable settings page without extra capabili
   const tree = element.type(element.props);
   assert.equal(tree.type, 'section');
   assert.equal(tree.props['aria-label'], 'HDES settings');
-  assert.match(JSON.stringify(tree), /Navigation icon spacing/);
+  const groups = tree.props.children[1].props.children;
+  assert.deepEqual(Array.from(groups, (group) => group.props.title),
+    ['General', 'Left Sidebar', 'Chats Sidebar', 'Chat', 'Right Sidebar']);
+  const expand = (node) => {
+    if (!node || typeof node !== 'object') return node;
+    if (Array.isArray(node)) return Array.from(node, expand);
+    if (typeof node.type === 'function') return expand(node.type(node.props));
+    return { ...node, props: { ...node.props, children: expand(node.props.children) } };
+  };
+  const general = JSON.stringify(expand(groups[0]));
+  const left = JSON.stringify(expand(groups[1]));
+  const chats = JSON.stringify(expand(groups[2]));
+  const rendered = JSON.stringify(expand(tree));
+  assert.doesNotMatch(general, /Enable chat pin shortcuts/);
+  assert.match(chats, /Enable chat pin shortcuts/);
+  assert.doesNotMatch(left, /Enable chat pin shortcuts/);
+  assert.match(left, /Navigation icon spacing/);
+  assert.match(left, /Enable hover expansion/);
+  assert.equal((rendered.match(/"aria-label":"Enable chat pin shortcuts"/g) ?? []).length, 1);
   assert.equal(cleanups.length, 5);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
