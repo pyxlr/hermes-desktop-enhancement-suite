@@ -10,7 +10,7 @@ var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
 // src/settings.js
 import { jsxs as jsxs4, jsx as jsx4 } from "react/jsx-runtime";
 import { useState as useState2, useSyncExternalStore as useSyncExternalStore4 } from "react";
-import { Button as Button2, Input as Input2 } from "@hermes/plugin-sdk";
+import { Button as Button3, Input as Input3 } from "@hermes/plugin-sdk";
 
 // src/hover-settings.js
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -80,10 +80,11 @@ function SessionGestureSettings({ shiftPin }) {
 // src/chat-new-icon-settings.js
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 import { useSyncExternalStore as useSyncExternalStore3 } from "react";
-import { Switch as Switch3 } from "@hermes/plugin-sdk";
+import { Button as Button2, Input as Input2, Switch as Switch3 } from "@hermes/plugin-sdk";
 function ChatNewIconSettings({ newChatIcon }) {
   const enabled = useSyncExternalStore3(newChatIcon.subscribe, newChatIcon.getSnapshot);
   const error = useSyncExternalStore3(newChatIcon.subscribe, newChatIcon.getError);
+  const color = useSyncExternalStore3(newChatIcon.subscribe, newChatIcon.getColor);
   return jsxs3("section", {
     className: "flex flex-col gap-3",
     children: [
@@ -101,6 +102,25 @@ function ChatNewIconSettings({ newChatIcon }) {
         style: { color: "var(--ui-text-secondary)" },
         children: "Replace the New chat text button with the first icon in the Chats header, before Read, Filter and Search. Uses the native chat action and keeps the agent picker available."
       }),
+      jsxs3("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }, children: [
+        jsxs3("label", { style: { display: "flex", alignItems: "center", gap: "8px" }, children: [
+          "Icon background color",
+          jsx3(Input2, {
+            type: "color",
+            value: color ?? "#ffffff",
+            "aria-label": "New chat icon background color",
+            style: { width: "48px", height: "32px", padding: "2px" },
+            onChange: (event) => newChatIcon.setColor(event.target.value)
+          })
+        ] }),
+        jsx3("span", { className: "text-sm", children: color ?? "Hermes default" }),
+        jsx3(Button2, {
+          type: "button",
+          variant: "outline",
+          onClick: () => newChatIcon.setColor(null),
+          children: "Hermes default"
+        })
+      ] }),
       error ? jsx3("p", { role: "alert", children: error }) : null
     ]
   });
@@ -134,7 +154,7 @@ function NavigationSettings({ navigation }) {
         children: [
           jsxs4("label", {
             className: "flex flex-col gap-2 text-sm",
-            children: ["Horizontal padding per side (px)", jsx4(Input2, {
+            children: ["Horizontal padding per side (px)", jsx4(Input3, {
               type: "text",
               inputMode: "decimal",
               placeholder: "Hermes default",
@@ -144,8 +164,8 @@ function NavigationSettings({ navigation }) {
               "aria-invalid": Boolean(error)
             })]
           }),
-          jsx4(Button2, { type: "submit", children: "Apply" }),
-          jsx4(Button2, {
+          jsx4(Button3, { type: "submit", children: "Apply" }),
+          jsx4(Button3, {
             type: "button",
             variant: "outline",
             children: "Hermes default",
@@ -698,8 +718,17 @@ function createSessionShiftPin(ctx) {
 
 // src/features/chat-new-icon.js
 var NEW_CHAT_ICON_KEY = "chat-new-icon.v1";
+var NEW_CHAT_COLOR_KEY = "chat-new-icon-color.v1";
+var validColor = (value) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+var foreground = (color) => {
+  const channels = [1, 3, 5].map((offset) => parseInt(color.slice(offset, offset + 2), 16) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return luminance > 0.179 ? "#000000" : "#ffffff";
+};
 function createChatNewIcon(ctx) {
   let enabled = ctx.storage.get(NEW_CHAT_ICON_KEY, false) === true;
+  const savedColor = ctx.storage.get(NEW_CHAT_COLOR_KEY, null);
+  let color = validColor(savedColor) ? savedColor.toLowerCase() : null;
   let error = "";
   let document2;
   let observer;
@@ -758,6 +787,13 @@ function createChatNewIcon(ctx) {
         button.title = label;
       }
       if (button.disabled !== source.disabled) button.disabled = source.disabled;
+      if (color) {
+        button.style.setProperty("background-color", color, "important");
+        button.style.setProperty("color", foreground(color), "important");
+      } else {
+        button.style.removeProperty("background-color");
+        button.style.removeProperty("color");
+      }
       if (actions.firstElementChild !== button) {
         actions.insertBefore(button, actions.firstChild);
       }
@@ -782,6 +818,29 @@ html[data-shell="portal"] .portal-sidebar:has([data-hdes="new-chat-icon"]) [data
   };
   return {
     getSnapshot: () => enabled,
+    getColor: () => color,
+    setColor(value) {
+      if (disposed) return false;
+      if (value !== null && !validColor(value)) {
+        error = "Choose a color in #RRGGBB format.";
+        publish();
+        return false;
+      }
+      const next = value === null ? null : value.toLowerCase();
+      try {
+        ctx.storage.set(NEW_CHAT_COLOR_KEY, next);
+        if (ctx.storage.get(NEW_CHAT_COLOR_KEY, void 0) !== next) throw Error("Preference was not saved");
+        color = next;
+        error = "";
+        if (document2 && enabled) sync();
+        publish();
+        return true;
+      } catch {
+        error = "New chat icon color could not be saved.";
+        publish();
+        return false;
+      }
+    },
     getError: () => error,
     subscribe(fn) {
       listeners.add(fn);

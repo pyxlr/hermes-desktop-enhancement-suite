@@ -89,6 +89,8 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.doesNotMatch(general, /Enable chat pin shortcuts/);
   assert.match(chats, /Enable chat pin shortcuts/);
   assert.match(chats, /Show new chat as a header icon/);
+  assert.match(chats, /New chat icon background color/);
+  assert.match(chats, /"type":"color"/);
   assert.doesNotMatch(left, /Enable chat pin shortcuts/);
   assert.match(left, /Navigation icon spacing/);
   assert.match(left, /Enable hover expansion/);
