@@ -1,7 +1,7 @@
 # Hermes Desktop Enhancement Suite
 
 <p>
-  <img src="assets/readme/hero.svg" width="100%" alt="HDES: navigation spacing, hover expansion, and chat pinning for Hermes Desktop. Source modules build into one plugin.js file.">
+  <img src="assets/readme/hdes-banner.svg" width="100%" alt="HDES - Hermes Desktop Enhancement Suite. Navigation spacing, hover expansion, and chat shortcuts. Illustrative navigation, not a product screenshot.">
 </p>
 
 HDES adds navigation spacing, hover expansion, and a Shift-click chat-pinning shortcut to Hermes Desktop's redesigned interface.
