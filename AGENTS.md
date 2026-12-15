@@ -1,7 +1,7 @@
-# HDEP development
+# HDES development
 
 - Write code comments and repository documentation in English.
-- Keep the stable plugin ID `hdep` and the name `Hermes Desktop Enhancement Plugin`.
+- Keep the stable plugin ID `hdes` and the name `Hermes Desktop Enhancement Suite`.
 - Use the public Hermes Desktop SDK, not private app imports or React internals.
 - Keep source in `src/`; never hand-edit generated files under `dist/`.
 - Add enhancements only after their behavior has been specified.

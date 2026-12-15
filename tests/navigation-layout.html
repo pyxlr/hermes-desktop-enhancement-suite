@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-shell="portal" data-hermes-desktop-host="browser">
+<meta charset="utf-8">
+<title>HDES navigation layout fixture</title>
+<style>
+:root { --portal-rail-width:80px; --portal-rail-button:2.5rem; --portal-rail-gap:.5rem; --portal-space-tight:.5rem; --portal-scrollbar-size:.5rem; --portal-touch-target:2.75rem; --window-native-start:0px; --ui-text-secondary:#59636e; }
+* { box-sizing:border-box; } body { margin:0; font:14px system-ui; } #shell { display:flex; height:560px; } main { padding:24px; flex:1; background:#f6f8fa; } .portal-rail { display:flex; flex-direction:column; } .portal-rail-group { display:flex; flex-direction:column; } .portal-nav-row { display:flex; align-items:center; border:0; background:transparent; color:inherit; } .portal-nav-row-icon { display:flex; flex-shrink:0; align-items:center; justify-content:center; } .portal-nav-row-label { flex:1; overflow:hidden; white-space:nowrap; } .portal-nav-row:hover { background:#dce5ee; } .portal-nav-row:focus-visible { outline:2px solid #0969da; } #settings { padding:24px; } input { padding:8px; } button { cursor:pointer; } .portal-nav-wing-badge { border:0; width:20px; height:28px; } #stage { border-left:1px solid #bbb; }
+</style>
+<div id="shell">
+<nav class="portal-rail portal-global-nav" data-slot="global-nav" data-collapsed="true" style="width:80px;--nav-p:0;--nav-glyph-size:20px;--nav-row-radius:8px;--nav-label-opacity:0">
+<div class="portal-nav-header"><button class="portal-nav-wing-badge" aria-label="Toggle navigation">H</button><span class="portal-nav-brand">Hermes Agent</span><button class="portal-nav-search-btn" aria-label="Search">Q</button></div>
+<div class="portal-rail-group" data-slot="rail-core">
+<button class="portal-nav-row" aria-label="Chats"><span class="portal-nav-row-icon">C</span><span class="portal-nav-row-label">Chats</span></button>
+<button class="portal-nav-row" aria-label="Agents"><span class="portal-nav-row-icon">A</span><span class="portal-nav-row-label">Agents</span></button>
+</div>
+<div class="portal-rail-group portal-rail-plugins"><button class="portal-nav-row" aria-label="Plugin"><span class="portal-nav-row-icon">P</span><span class="portal-nav-row-label">Plugin</span></button></div>
+<div class="portal-rail-group"><button class="portal-nav-row" aria-label="Settings"><span class="portal-nav-row-icon">S</span><span class="portal-nav-row-label">Settings</span></button></div>
+</nav>
+<main id="stage"><h1>Navigation geometry fixture</h1><p>Current Hermes CSS. Synthetic content, not a Desktop screenshot.</p></main>
+</div><div id="settings"></div>
+<script type="module" src="./navigation-fixture.js"></script>
+</html>

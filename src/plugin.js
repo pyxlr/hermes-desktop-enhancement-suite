@@ -3,6 +3,11 @@ import { PLUGIN_ID, PLUGIN_NAME } from './metadata.js';
 import { SettingsPage } from './settings.js';
 import { features } from './features/index.js';
 import { startFeatures } from './runtime.js';
+import { createNavigationSpacing } from './features/navigation-spacing.js';
+import { createNavigationHover } from './features/navigation-hover.js';
+import { mountNavigationPin } from './features/navigation-pin.js';
+import { createSessionShiftPin } from './features/session-shift-pin.js';
+import { createChatNewIcon } from './features/chat-new-icon.js';
 
 export default {
   id: PLUGIN_ID,
@@ -10,12 +15,25 @@ export default {
   defaultEnabled: false,
   register(ctx) {
     if (typeof ctx.registerSettingsPage !== 'function') {
-      throw new Error('HDEP requires the Hermes Desktop plugin settings-page API.');
+      throw new Error('HDES requires the Hermes Desktop plugin settings-page API.');
     }
+    const navigation = createNavigationSpacing(ctx);
+    ctx.onDispose(() => navigation.dispose());
+    navigation.mount(document);
+    const hover = createNavigationHover(ctx);
+    ctx.onDispose(() => hover.dispose());
+    hover.mount(document);
+    ctx.onDispose(mountNavigationPin(document, hover));
+    const shiftPin = createSessionShiftPin(ctx);
+    ctx.onDispose(() => shiftPin.dispose());
+    shiftPin.mount(document);
+    const newChatIcon = createChatNewIcon(ctx);
+    ctx.onDispose(() => newChatIcon.dispose());
+    newChatIcon.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
-      title: 'HDEP',
-      render: () => jsx(SettingsPage, {}),
+      title: 'HDES',
+      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon }),
     });
     startFeatures(ctx, features);
   },

@@ -5,17 +5,32 @@ import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
 import { startFeatures } from '../src/runtime.js';
 
 async function loadArtifact() {
-  const code = await readFile(new URL('../dist/hdep/plugin.js', import.meta.url), 'utf8');
-  const context = createContext({});
+  const code = await readFile(new URL('../dist/hdes/plugin.js', import.meta.url), 'utf8');
+  const context = createContext({ document: {
+    querySelector: () => null,
+    documentElement: { dataset: { shell: 'portal' } },
+    createElement: () => ({ setAttribute() {}, remove() {} }),
+    head: { appendChild() {} },
+  } });
   const element = (type, props) => ({ type, props });
   const react = new SyntheticModule(['jsx', 'jsxs'], function () {
     this.setExport('jsx', element);
     this.setExport('jsxs', element);
   }, { context });
+  const hooks = new SyntheticModule(['useState', 'useSyncExternalStore'], function () {
+    this.setExport('useState', (value) => [value, () => {}]);
+    this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
+  }, { context });
+  const sdk = new SyntheticModule(['Button', 'Input', 'Switch'], function () {
+    this.setExport('Button', 'button');
+    this.setExport('Input', 'input');
+    this.setExport('Switch', 'input');
+  }, { context });
   const module = new SourceTextModule(code, { context });
   await module.link((specifier) => {
-    assert.equal(specifier, 'react/jsx-runtime', 'Artifact contains an unexpected runtime import');
-    return react;
+    const allowed = { 'react/jsx-runtime': react, react: hooks, '@hermes/plugin-sdk': sdk };
+    assert.ok(allowed[specifier], 'Artifact contains an unexpected runtime import');
+    return allowed[specifier];
   });
   await module.evaluate();
   return module.namespace.default;
@@ -24,10 +39,15 @@ async function loadArtifact() {
 function fixture() {
   const pages = [];
   const cleanups = [];
+  const storage = new Map();
   return {
     pages,
     cleanups,
     ctx: {
+      storage: {
+        get: (key, fallback) => storage.has(key) ? storage.get(key) : fallback,
+        set: (key, value) => storage.set(key, value),
+      },
       registerSettingsPage(page) { pages.push(page); },
       onDispose(cleanup) { cleanups.push(cleanup); },
     },
@@ -36,8 +56,8 @@ function fixture() {
 
 test('built artifact exports the stable, opt-in plugin contract', async () => {
   const plugin = await loadArtifact();
-  assert.equal(plugin.id, 'hdep');
-  assert.equal(plugin.name, 'Hermes Desktop Enhancement Plugin');
+  assert.equal(plugin.id, 'hdes');
+  assert.equal(plugin.name, 'Hermes Desktop Enhancement Suite');
   assert.equal(plugin.defaultEnabled, false);
   assert.equal(typeof plugin.register, 'function');
 });
@@ -48,15 +68,33 @@ test('built artifact registers a renderable settings page without extra capabili
   plugin.register(ctx);
   assert.equal(pages.length, 1);
   assert.equal(pages[0].id, 'settings');
-  assert.equal(pages[0].title, 'HDEP');
+  assert.equal(pages[0].title, 'HDES');
   const element = pages[0].render();
   const tree = element.type(element.props);
   assert.equal(tree.type, 'section');
-  assert.equal(tree.props['aria-label'], 'HDEP settings');
-  assert.match(JSON.stringify(tree), /No GUI enhancements are configured yet/);
-  assert.equal(cleanups.length, 1);
-  cleanups[0]();
-  cleanups[0]();
+  assert.equal(tree.props['aria-label'], 'HDES settings');
+  const groups = tree.props.children[1].props.children;
+  assert.deepEqual(Array.from(groups, (group) => group.props.title),
+    ['General', 'Left Sidebar', 'Chats Sidebar', 'Chat', 'Right Sidebar']);
+  const expand = (node) => {
+    if (!node || typeof node !== 'object') return node;
+    if (Array.isArray(node)) return Array.from(node, expand);
+    if (typeof node.type === 'function') return expand(node.type(node.props));
+    return { ...node, props: { ...node.props, children: expand(node.props.children) } };
+  };
+  const general = JSON.stringify(expand(groups[0]));
+  const left = JSON.stringify(expand(groups[1]));
+  const chats = JSON.stringify(expand(groups[2]));
+  const rendered = JSON.stringify(expand(tree));
+  assert.doesNotMatch(general, /Enable chat pin shortcuts/);
+  assert.match(chats, /Enable chat pin shortcuts/);
+  assert.match(chats, /Show new chat as a header icon/);
+  assert.doesNotMatch(left, /Enable chat pin shortcuts/);
+  assert.match(left, /Navigation icon spacing/);
+  assert.match(left, /Enable hover expansion/);
+  assert.equal((rendered.match(/"aria-label":"Enable chat pin shortcuts"/g) ?? []).length, 1);
+  assert.equal(cleanups.length, 6);
+  for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 
 test('built artifact fails clearly on an unsupported host', async () => {

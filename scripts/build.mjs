@@ -3,7 +3,7 @@ import { mkdir, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const outdir = `${root}dist/hdep`;
+const outdir = `${root}dist/hdes`;
 await mkdir(outdir, { recursive: true });
 await build({
   absWorkingDir: root,
@@ -18,4 +18,4 @@ await build({
   legalComments: 'none',
 });
 await rename(`${outdir}/plugin.js.next`, `${outdir}/plugin.js`);
-console.log('Built dist/hdep/plugin.js');
+console.log('Built dist/hdes/plugin.js');

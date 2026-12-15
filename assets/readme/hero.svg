@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
-  <title id="title">HDEP - Hermes Desktop Enhancement Plugin</title>
-  <desc id="description">A modular foundation for Hermes Desktop GUI customization. Source modules build into one plugin.js file loaded by Hermes Desktop. GUI enhancements are not implemented yet.</desc>
+  <title id="title">HDES - Hermes Desktop Enhancement Suite</title>
+  <desc id="description">Navigation spacing, hover expansion, and chat pinning for Hermes Desktop. Source modules build into one plugin.js file. The interface motif is illustrative.</desc>
   <rect width="1200" height="480" rx="20" fill="#121820"/>
   <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
     <g id="identity">
       <text x="56" y="64" fill="#96a4b3" font-size="22" letter-spacing="3">HERMES DESKTOP / COMMUNITY PLUGIN</text>
-      <text x="50" y="202" fill="#f4f7fa" font-size="140" font-weight="750" letter-spacing="-6">HDEP</text>
-      <text x="56" y="254" fill="#f4f7fa" font-size="32" font-weight="500">Hermes Desktop Enhancement Plugin</text>
-      <text x="56" y="306" fill="#96a4b3" font-size="28">A foundation for GUI customization.</text>
+      <text x="50" y="202" fill="#f4f7fa" font-size="140" font-weight="750" letter-spacing="-6">HDES</text>
+      <text x="56" y="254" fill="#f4f7fa" font-size="32" font-weight="500">Hermes Desktop Enhancement Suite</text>
+      <text x="56" y="306" fill="#96a4b3" font-size="28">Navigation spacing · Hover expansion · Chat pinning</text>
     </g>
     <g id="plugin-motif" transform="translate(932 108)" fill="none" stroke-width="3">
       <rect width="208" height="176" rx="12" stroke="#536579"/>
@@ -24,7 +24,7 @@
       <text x="298" y="406" fill="#86dfcb">plugin.js</text>
       <path d="M480 398H580M568 390L580 398L568 406" fill="none" stroke="#536579" stroke-width="2"/>
       <text x="612" y="406" fill="#f4f7fa">Hermes Desktop</text>
-      <text x="56" y="448" fill="#96a4b3" font-size="20">PROJECT FOUNDATION · NO GUI CHANGES YET</text>
+      <text x="56" y="448" fill="#96a4b3" font-size="20">MODULAR · OPT-IN · REVERSIBLE</text>
     </g>
   </g>
 </svg>
