@@ -5,7 +5,7 @@ import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
 import { startFeatures } from '../src/runtime.js';
 
 async function loadArtifact() {
-  const code = await readFile(new URL('../dist/hdes/plugin.js', import.meta.url), 'utf8');
+  const code = await readFile(new URL('../hdes/plugin.js', import.meta.url), 'utf8');
   const context = createContext({ document: {
     querySelector: () => null,
     documentElement: { dataset: { shell: 'portal' } },

@@ -23,7 +23,7 @@ await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
 import { createElement } from 'react';
 import { ContextMenu } from 'radix-ui';
-import plugin from ${JSON.stringify(resolve(repo, 'dist/hdes/plugin.js'))};
+import plugin from ${JSON.stringify(resolve(repo, 'hdes/plugin.js'))};
 window.mountNativeTab = (container, onPin) => {
   const root = createRoot(container);
   root.render(createElement(ContextMenu.Root, null,
