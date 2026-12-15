@@ -21,7 +21,21 @@ await writeFile(resolve(out, 'index.html'), html);
 await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
+import { createElement } from 'react';
+import { ContextMenu } from 'radix-ui';
 import plugin from ${JSON.stringify(resolve(repo, 'dist/hdes/plugin.js'))};
+window.mountNativeTab = (container, onPin) => {
+  const root = createRoot(container);
+  root.render(createElement(ContextMenu.Root, null,
+    createElement(ContextMenu.Trigger, { asChild: true },
+      createElement('div', { 'data-slot': 'pane-tab', 'data-tree-tab': 'session-tile:radix' },
+        createElement('span', { 'data-slot': 'pane-tab-label' }, 'Native tab'))),
+    createElement(ContextMenu.Portal, null,
+      createElement(ContextMenu.Content, null,
+        createElement(ContextMenu.Item, { onSelect: onPin },
+          createElement('i', { className: 'codicon codicon-pin' }), 'Pin')))));
+  return () => root.unmount();
+};
 window.pages=[]; window.cleanups=[];
 window.ctx={
   registerSettingsPage(page){window.pages.push(page);},
@@ -45,6 +59,7 @@ await build({
   alias: {
     react: require.resolve('react').replace(/index.js$/, ''),
     'react-dom': require.resolve('react-dom').replace(/index.js$/, ''),
+    'radix-ui': require.resolve('radix-ui'),
     '@hermes/plugin-sdk': resolve(out, 'sdk.js'),
   },
 });

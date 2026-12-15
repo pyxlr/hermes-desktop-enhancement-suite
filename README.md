@@ -99,13 +99,21 @@ The active pin uses the theme accent and exposes its state to assistive technolo
 This pin controls navigation expansion, not chat pinning.
 It resets when hover is disabled or the plugin reloads.
 
-### Pin chats with Shift-click
+### Pin chats from the sidebar and tabs
 
-Under **Chat sidebar shortcuts**, enable **Pin chats with Shift + left click** to forward the gesture directly to the native redesigned session-row action.
-Shift-click again to unpin the chat; Ctrl, Alt and Meta combinations remain native.
+Under **Chat pin shortcuts**, enable **Enable chat pin shortcuts**.
+Shift + left click forwards sidebar gestures directly to the native redesigned session-row action.
+Existing Ctrl-click behavior in the sidebar remains unchanged.
+Shift + left click on a chat tab pins or unpins that chat using its native context-menu action.
+The shortcut works on the main workspace chat tab and additional session tabs, without activating or dragging them.
+While enabled, it replaces native Shift-click range selection for those chat tabs.
+Close buttons, non-chat tabs and combined modifiers retain their native behavior.
+If another menu is already open, the shortcut does nothing until that menu closes.
+The native menu may appear briefly while its pin action is selected.
 The option is disabled by default and does not affect individual messages inside a conversation.
 The shortcut requires Hermes's native Shift-click row handler.
 HDES forwards the gesture rather than implementing its own chat-pinning storage.
+The tab shortcut requires a native pin action; unavailable actions are not replaced with a custom storage write.
 
 ## Migrate from HDEP
 

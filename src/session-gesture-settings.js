@@ -8,12 +8,12 @@ export function SessionGestureSettings({ shiftPin }) {
   return jsxs('section', {
     className: 'mt-6 flex flex-col gap-3',
     children: [
-      jsx('h3', { className: 'text-base font-medium', children: 'Chat sidebar shortcuts' }),
+      jsx('h3', { className: 'text-base font-medium', children: 'Chat pin shortcuts' }),
       jsxs('label', { className: 'flex items-center gap-2 text-sm', children: [
-        jsx(Switch, { checked: enabled, onCheckedChange: (value) => shiftPin.set(value), 'aria-label': 'Pin chats with Shift + left click' }),
-        'Pin chats with Shift + left click',
+        jsx(Switch, { checked: enabled, onCheckedChange: (value) => shiftPin.set(value), 'aria-label': 'Enable chat pin shortcuts' }),
+        'Enable chat pin shortcuts',
       ] }),
-      jsx('p', { className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: 'Toggle pinning for stored chats in the redesigned sidebar. Uses the native Hermes row action; Ctrl, Alt and Meta shortcuts and embedded controls are unchanged. Does not pin messages inside a conversation.' }),
+      jsx('p', { className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: 'Shift + left click pins sidebar chats. Shift + left click pins or unpins chat tabs through their native context menu, replacing Shift-click tab range selection while enabled. Existing sidebar Ctrl-click behavior is unchanged. Embedded controls and other modifier combinations are unchanged. Does not pin messages inside a conversation.' }),
       error ? jsx('p', { role: 'alert', children: error }) : null,
     ],
   });
