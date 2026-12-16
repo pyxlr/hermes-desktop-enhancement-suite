@@ -1,5 +1,5 @@
 import { jsx } from 'react/jsx-runtime';
-import { PLUGIN_ID, PLUGIN_NAME } from './metadata.js';
+import { PLUGIN_ID, PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_BUILD } from './metadata.js';
 import { SettingsPage } from './settings.js';
 import { features } from './features/index.js';
 import { startFeatures } from './runtime.js';
@@ -12,6 +12,8 @@ import { createChatNewIcon } from './features/chat-new-icon.js';
 export default {
   id: PLUGIN_ID,
   name: PLUGIN_NAME,
+  version: PLUGIN_VERSION,
+  build: PLUGIN_BUILD,
   defaultEnabled: false,
   register(ctx) {
     if (typeof ctx.registerSettingsPage !== 'function') {

@@ -6,6 +6,8 @@ import { jsx as jsx5 } from "react/jsx-runtime";
 // src/metadata.js
 var PLUGIN_ID = "hdes";
 var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
+var PLUGIN_VERSION = "0.1.0";
+var PLUGIN_BUILD = "3a2ab59770f206321eef5380ee8a27fed02d4a6e";
 
 // src/settings.js
 import { jsxs as jsxs4, jsx as jsx4 } from "react/jsx-runtime";
@@ -211,7 +213,29 @@ function SettingsPage({ navigation, hover, shiftPin, newChatIcon }) {
     className: "h-full overflow-auto p-4",
     "aria-label": "HDES settings",
     children: [
-      jsx4("h2", { className: "text-lg font-medium", children: PLUGIN_NAME }),
+      jsxs4("header", { children: [
+        jsx4("h2", { className: "text-lg font-medium", children: PLUGIN_NAME }),
+        jsxs4("dl", {
+          "aria-label": "Plugin version and build",
+          style: {
+            display: "grid",
+            gridTemplateColumns: "max-content minmax(0, 1fr)",
+            gap: "4px 12px",
+            marginTop: "8px",
+            fontSize: "12px",
+            color: "var(--ui-text-secondary)"
+          },
+          children: [
+            jsx4("dt", { children: "Version" }),
+            jsx4("dd", { style: { margin: 0 }, children: PLUGIN_VERSION }),
+            jsx4("dt", { children: "Build" }),
+            jsx4("dd", {
+              style: { margin: 0, overflowWrap: "anywhere", fontFamily: "monospace" },
+              children: PLUGIN_BUILD
+            })
+          ]
+        })
+      ] }),
       jsxs4("div", {
         className: "mt-4 flex flex-col gap-4",
         style: { display: "flex", flexDirection: "column", gap: "16px", marginTop: "16px" },
@@ -884,6 +908,8 @@ html[data-shell="portal"] .portal-sidebar:has([data-hdes="new-chat-icon"]) [data
 var plugin_default = {
   id: PLUGIN_ID,
   name: PLUGIN_NAME,
+  version: PLUGIN_VERSION,
+  build: PLUGIN_BUILD,
   defaultEnabled: false,
   register(ctx) {
     if (typeof ctx.registerSettingsPage !== "function") {
