@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
 import { startFeatures } from '../src/runtime.js';
 
@@ -58,6 +59,11 @@ test('built artifact exports the stable, opt-in plugin contract', async () => {
   const plugin = await loadArtifact();
   assert.equal(plugin.id, 'hdes');
   assert.equal(plugin.name, 'Hermes Desktop Enhancement Suite');
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(plugin.version, version);
+  assert.equal(plugin.build, execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
+    cwd: new URL('../', import.meta.url), encoding: 'utf8',
+  }).trim());
   assert.equal(plugin.defaultEnabled, false);
   assert.equal(typeof plugin.register, 'function');
 });
@@ -86,6 +92,12 @@ test('built artifact registers a renderable settings page without extra capabili
   const left = JSON.stringify(expand(groups[1]));
   const chats = JSON.stringify(expand(groups[2]));
   const rendered = JSON.stringify(expand(tree));
+  const header = expand(tree.props.children[0]);
+  const details = header.props.children[1];
+  assert.equal(details.props['aria-label'], 'Plugin version and build');
+  assert.deepEqual(Array.from(details.props.children, (node) => node.props.children),
+    ['Version', plugin.version, 'Build', plugin.build]);
+  assert.equal(details.props.children[3].props.style.overflowWrap, 'anywhere');
   assert.doesNotMatch(general, /Enable chat pin shortcuts/);
   assert.match(chats, /Enable chat pin shortcuts/);
   assert.match(chats, /Show new chat as a header icon/);

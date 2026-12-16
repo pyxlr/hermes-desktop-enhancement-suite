@@ -1,5 +1,5 @@
 import { jsxs, jsx } from 'react/jsx-runtime';
-import { PLUGIN_NAME } from './metadata.js';
+import { PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_BUILD } from './metadata.js';
 import { useState, useSyncExternalStore } from 'react';
 import { Button, Input } from '@hermes/plugin-sdk';
 import { HoverSettings } from './hover-settings.js';
@@ -78,7 +78,22 @@ export function SettingsPage({ navigation, hover, shiftPin, newChatIcon }) {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
     children: [
-      jsx('h2', { className: 'text-lg font-medium', children: PLUGIN_NAME }),
+      jsxs('header', { children: [
+        jsx('h2', { className: 'text-lg font-medium', children: PLUGIN_NAME }),
+        jsxs('dl', {
+          'aria-label': 'Plugin version and build',
+          style: { display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)',
+            gap: '4px 12px', marginTop: '8px', fontSize: '12px',
+            color: 'var(--ui-text-secondary)' },
+          children: [
+            jsx('dt', { children: 'Version' }),
+            jsx('dd', { style: { margin: 0 }, children: PLUGIN_VERSION }),
+            jsx('dt', { children: 'Build' }),
+            jsx('dd', { style: { margin: 0, overflowWrap: 'anywhere', fontFamily: 'monospace' },
+              children: PLUGIN_BUILD }),
+          ],
+        }),
+      ] }),
       jsxs('div', { className: 'mt-4 flex flex-col gap-4',
         style: { display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '16px' }, children: [
         jsx(SettingsGroup, { id: 'hdes-general', title: 'General', children:
