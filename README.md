@@ -1,9 +1,5 @@
 # Hermes Desktop Enhancement Suite
 
-<p>
-  <img src="assets/readme/hdes-banner.svg" width="100%" alt="HDES - Hermes Desktop Enhancement Suite. Navigation spacing, hover expansion, and chat shortcuts. Illustrative navigation, not a product screenshot.">
-</p>
-
 HDES adds navigation spacing, hover expansion, and a Shift-click chat-pinning shortcut to Hermes Desktop's redesigned interface.
 It is an opt-in community plugin that uses the public Desktop Plugin SDK without patching Hermes source.
 
@@ -31,26 +27,45 @@ Disabling or reloading the plugin removes its injected UI, styles, and event han
 Colors, typography, icon size, and vertical spacing remain unchanged.
 Spacing overrides leave expanded navigation and live dragging at native geometry.
 The classic shell is not a customization target.
-There is no verified before-and-after Desktop showcase yet; the banner is an illustration, not a screenshot.
+There is no verified before-and-after Desktop showcase yet.
 
 ## Install
 
-### 1. Build and verify
+Requires Hermes Desktop with the [Desktop Plugin SDK](https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk) and a writable local plugin folder.
+Install on the computer running Desktop, not only on a remote agent backend.
+No Node.js or build tools are needed for the Git installation; Hermes supplies React and the Plugin SDK at runtime.
 
-Use Node.js 22 or newer and npm in the source checkout:
+### Install directly from Hermes Desktop
+
+1. Open **Capabilities > Plugins > Install plugin**.
+2. Choose **Install from Git** if the dialog offers a source selection, then paste this exact repository subdirectory:
+
+   ```text
+   pyxlr/hermes-desktop-enhancement-suite/hdes
+   ```
+
+3. Review the repository, select the Desktop component, and confirm the installation.
+4. Enable **Hermes Desktop Enhancement Suite** under **Capabilities > Plugins**.
+5. Open **Settings > Plugins > HDES** to configure its enhancements.
+
+Keep the `/hdes` suffix: it selects the directory containing the built `plugin.js` and preserves the `hdes` installation folder matching the plugin ID.
+Do not paste a GitHub `/blob/.../plugin.js` page URL.
+This Git installation follows the repository's default branch, `main`; it is not pinned to a tagged release.
+HDES is disabled by default and requires the host's `registerSettingsPage` API.
+If HDES does not appear, rescan the plugin inventory or use **Reload desktop plugins** where supported.
+
+If you previously installed HDEP, follow [Migrate from HDEP](#migrate-from-hdep) before enabling HDES.
+
+### Manual installation from source
+
+For development or Desktop builds without Git installation, use Node.js 22 or newer and npm in the source checkout:
 
 ```sh
 npm ci
 npm run verify
 ```
 
-The output is `hdes/plugin.js`.
-Only this generated file is needed in the installed copy; no Node.js or build tools are needed on the Desktop computer.
-Hermes supplies React and the Plugin SDK at runtime.
-
-### 2. Install on the Desktop computer
-
-Find the plugin folder belonging to your Hermes Desktop installation, then copy the built file into this structure:
+Copy the generated `hdes/plugin.js` into the plugin folder belonging to your Hermes Desktop installation:
 
 ```text
 <desktop-plugin-root>/
@@ -59,17 +74,11 @@ Find the plugin folder belonging to your Hermes Desktop installation, then copy 
 ```
 
 The directory must be named `hdes`, matching the plugin ID.
-If you previously installed HDEP, follow [Migrate from HDEP](#migrate-from-hdep) before enabling HDES.
+Enable HDES and configure it as described above.
 
 > [!NOTE]
 > Install where the Desktop app runs, not where its agent backend runs.
 > A Windows Desktop connected to WSL does not load plugins from the WSL backend's filesystem.
-
-### 3. Enable HDES
-
-Rescan the plugin inventory or run **Reload desktop plugins** if HDES has not appeared.
-Enable **Hermes Desktop Enhancement Suite**, then open **Settings > Plugins > HDES**.
-HDES is disabled by default and requires the host's `registerSettingsPage` API.
 
 ## Usage
 
@@ -129,7 +138,7 @@ The project is now **Hermes Desktop Enhancement Suite (HDES)**.
 The plugin ID changed from `hdep` to `hdes`, so Hermes treats it as a separate plugin.
 
 1. Note your existing settings and disable the old HDEP entry.
-2. Build HDES and copy `hdes/plugin.js` into `<desktop-plugin-root>/hdes/plugin.js`.
+2. Install HDES using the [Git or manual installation instructions](#install).
 3. Rescan or reload Desktop plugins, then enable **Hermes Desktop Enhancement Suite**.
 4. Reapply your preferences under **Settings > Plugins > HDES**.
 5. Remove only the old `<desktop-plugin-root>/hdep/` directory when you no longer need it.
@@ -140,7 +149,9 @@ Existing settings under the old namespace are retained but are not automatically
 
 ## Update or uninstall
 
-To update, rebuild and verify the checkout, disable HDES, and replace the installed `hdes/plugin.js` with the new artifact.
+To update a Git installation, disable HDES and repeat the Git installation using the same repository subdirectory.
+If Hermes reports an existing installation, select the force-reinstall option after reviewing the replacement.
+For a manual installation, rebuild and verify the checkout, then replace the installed `hdes/plugin.js` with the new artifact while HDES is disabled.
 Reload Desktop plugins and enable HDES again.
 Preferences remain in plugin-scoped storage; the temporary sidebar pin resets.
 
@@ -148,6 +159,9 @@ To uninstall, disable HDES and delete only `<desktop-plugin-root>/hdes/`.
 Removing the plugin file does not erase its stored preferences.
 
 ## Development
+
+Use Node.js 22 or newer and run `npm ci` followed by `npm run verify` in the source checkout.
+All build artifacts belong in `hdes/`, not `dist/`.
 
 ```text
 src/
