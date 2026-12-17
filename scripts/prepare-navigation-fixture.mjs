@@ -29,7 +29,7 @@ const tokens = await Promise.all(['raw', 'color', 'type', 'space', 'shape', 'mot
   .map((name) => readFile(resolve(desktop, `src/app/redesign/tokens/${name}.css`), 'utf8')));
 await writeFile(resolve(out, 'host-tabs.css'), [...tokens.map((text) => text.replace(/@font-face\s*\{[^}]*\}/g, '')),
   section('/* ── Zone tab strips'), section('/* ── Chat bar and floating chat chrome')].join('\n'));
-await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const host={agents:async()=>window.testAgentRoster??{agents:[]},notify:(notice)=>{(window.notices??=[]).push(notice);return String(window.notices.length);}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
+await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; import {QueryClient} from '@tanstack/query-core'; export const queryClient=new QueryClient(); export const useValue=a=>a?.get(); export const host={state:{},agents:async()=>window.testAgentRoster??{agents:[]},notify:(notice)=>{(window.notices??=[]).push(notice);return String(window.notices.length);}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
 import { createElement } from 'react';
@@ -105,6 +105,7 @@ window.mountNativeProjectSidebar = (container, initial, onMove) => {
 };
 window.pages=[]; window.cleanups=[];
 window.ctx={
+  register(){},
   registerSettingsPage(page){window.pages.push(page);},
   onDispose(fn){window.cleanups.push(fn);},
   storage:{
@@ -128,6 +129,7 @@ await build({
     'react-dom': require.resolve('react-dom').replace(/index.js$/, ''),
     'radix-ui': require.resolve('radix-ui'),
     '@hermes/plugin-sdk': resolve(out, 'sdk.js'),
+    '@tanstack/query-core': createRequire(resolve(repo, 'package.json')).resolve('@tanstack/query-core'),
   },
 });
 console.log(`Prepared isolated navigation fixture at ${out}`);

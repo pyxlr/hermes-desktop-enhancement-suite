@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Configurable GUI enhancements for Hermes Desktop (HDES)",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --experimental-vm-modules --test tests/*.test.mjs",
+    "test": "node --experimental-vm-modules --test --test-concurrency=1 tests/*.test.mjs",
     "verify": "npm run build && npm run check && npm test"
   },
-  "devDependencies": { "esbuild": "0.27.2" }
+  "devDependencies": {
+    "@tanstack/query-core": "5.101.2",
+    "esbuild": "0.27.2"
+  }
 }

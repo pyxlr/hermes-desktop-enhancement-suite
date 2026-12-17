@@ -9,7 +9,7 @@ async function loadArtifact() {
   const code = await readFile(new URL('../hdes/plugin.js', import.meta.url), 'utf8');
   const context = createContext({ document: {
     querySelector: () => null,
-    documentElement: { dataset: { shell: 'portal' } },
+    documentElement: { dataset: { shell: 'portal' }, removeAttribute() {} },
     createElement: () => ({ setAttribute() {}, remove() {} }),
     head: { appendChild() {} },
   } });
@@ -18,11 +18,15 @@ async function loadArtifact() {
     this.setExport('jsx', element);
     this.setExport('jsxs', element);
   }, { context });
-  const hooks = new SyntheticModule(['useState', 'useSyncExternalStore'], function () {
+  const hooks = new SyntheticModule(['useState', 'useSyncExternalStore', 'useEffect', 'useRef'], function () {
+    this.setExport('useEffect', () => {});
+    this.setExport('useRef', () => ({ current: null }));
     this.setExport('useState', (value) => [value, () => {}]);
     this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
   }, { context });
-  const sdk = new SyntheticModule(['Button', 'Input', 'Switch', 'host'], function () {
+  const sdk = new SyntheticModule(['Button', 'Input', 'Switch', 'host', 'queryClient', 'useValue'], function () {
+    this.setExport('queryClient', {});
+    this.setExport('useValue', atom => atom?.get());
     this.setExport('host', { agents: async () => ({ agents: [] }) });
     this.setExport('Button', 'button');
     this.setExport('Input', 'input');
@@ -51,6 +55,7 @@ function fixture(saved = {}) {
         set: (key, value) => storage.set(key, value),
       },
       registerSettingsPage(page) { pages.push(page); },
+      register() {},
       onDispose(cleanup) { cleanups.push(cleanup); },
     },
   };
@@ -101,6 +106,9 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.equal(details.props.children[3].props.style.overflowWrap, 'anywhere');
   assert.doesNotMatch(general, /Enable chat pin shortcuts/);
   assert.match(chats, /Enable chat pin shortcuts/);
+  assert.match(chats, /Enable Dynamic Inbox/);
+  assert.doesNotMatch(left, /Enable Dynamic Inbox/);
+  assert.equal((rendered.match(/"aria-label":"Enable Dynamic Inbox"/g) ?? []).length, 1);
   assert.match(chats, /Show new chat as a header icon/);
   assert.match(chats, /Show agent on pinned chats/);
   assert.match(chats, /Show machine on pinned chats/);
@@ -127,7 +135,7 @@ test('built artifact registers a renderable settings page without extra capabili
   };
   walk(expand(tree));
   assert.deepEqual(applyNames, ['Apply', 'Apply hover settings', 'Apply Tab font size (px)', 'Apply Tab font weight']);
-  assert.equal(cleanups.length, 9);
+  assert.equal(cleanups.length, 10);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

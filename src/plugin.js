@@ -12,6 +12,7 @@ import { createChatNewIcon } from './features/chat-new-icon.js';
 import { createPinnedChatDetails } from './features/pinned-chat-details.js';
 import { createSessionProjectDrop } from './features/session-project-drop.js';
 import { createTabTypography } from './features/tab-typography.js';
+import { createDynamicInbox } from './features/inbox/controller.js';
 
 export default {
   id: PLUGIN_ID,
@@ -45,11 +46,14 @@ export default {
     const tabTypography = createTabTypography(ctx);
     ctx.onDispose(() => tabTypography.dispose());
     tabTypography.mount(document);
+    const inbox = createDynamicInbox(ctx);
+    ctx.onDispose(() => inbox.dispose());
+    inbox.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
       render: () => jsx(SettingsPage, {
-        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography,
+        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox,
       }),
     });
     startFeatures(ctx, features);

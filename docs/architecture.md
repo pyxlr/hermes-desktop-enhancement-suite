@@ -22,6 +22,18 @@ Any injected styles, attributes, subscriptions, or observers must have explicit 
 Keep layout behavior independent of color themes unless the feature explicitly changes colors.
 Use the host's theme tokens instead of hardcoded colors.
 
+### Inbox
+
+`src/features/inbox/controller.js` owns opt-in persistence and the entire Inbox lifetime.
+The build appends the adapted Dynamic Sidebar modules in their existing lexical scope, preserving the admission and attention algorithms without duplicating them.
+The pinned QueryObserver vendor file remains byte-identical to the original and uses the host QueryClient.
+Original and TanStack MIT notices are embedded in the shipping artifact.
+HDES uses its own storage, DOM markers, events, query keys and runtime-disposal key.
+No state is migrated from other plugins; existing decisions remain in those namespaces.
+The native Portal section layout is preserved; classic Pinned/Sessions retains disclosure-dependent dynamic alignment.
+Disabling Inbox destroys the data observer and activity subscriptions as well as DOM, styles and timers.
+Cross-window reads are rebased and writes verified, but the SDK has no atomic compare-and-swap operation.
+
 ## Scope and acceptance
 
 The navigation-spacing controller is scoped to one plugin activation and shared with its settings page.

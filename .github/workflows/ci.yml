@@ -17,4 +17,9 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Install Chromium for Inbox tests
+        shell: bash
+        run: |
+          CHROME_BIN=$(npx --yes --package=@puppeteer/browsers@2.13.0 browsers install chrome@stable --path "$RUNNER_TEMP/hdes-browser" --format '{{path}}')
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
       - run: npm run verify

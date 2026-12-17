@@ -23,6 +23,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Pinned chat details | Independently shows agent and machine labels, with optional native agent artwork | Labels enabled; artwork disabled |
 | Drag chats into projects | Moves a sidebar chat dropped on a project folder of its agent through the native Move to project action | Disabled |
 | Tab bar text | Independently sets the font size and weight of tab titles | Hermes default |
+| Dynamic Inbox | Verified working chats, Settle, Undo and Snooze above the native sidebar lists | Disabled |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -185,6 +186,20 @@ Invalid input shows an error and leaves the tabs unchanged.
 Both fields are empty by default, keeping Hermes's native typography, and unloading HDES removes the override.
 Large sizes are not clamped to the tab height, so long titles may truncate earlier.
 
+### Dynamic Inbox
+
+Under **Chats Sidebar**, enable **Enable Dynamic Inbox**.
+The Inbox admits verified non-cron work, including active subagents, rather than unread history or merely opened chats.
+Admitted chats stay until you settle or snooze them.
+Settle removes only Inbox attention and offers Undo for three seconds; it never stops work, deletes, archives or unpins a chat.
+Snooze offers 15 minutes, 30 minutes, one hour, three hours or one day, with deadlines surviving reload.
+Connection and profile ownership are checked before admission and native-row actions.
+Disabling Inbox removes its observers, activity subscriptions, timers, UI and layout styles without erasing attention decisions.
+Dynamic Sidebar and Codex Skin keep their own storage; HDES does not import or modify it.
+If either plugin's Inbox is mounted, HDES pauses its own Inbox and resumes when the other disappears.
+The current Portal sidebar and the classic Pinned/Sessions sidebar are supported, using their native headers and scroll owners.
+Classic Pinned/Sessions retain the original dynamic alignment; Portal keeps its own section layout.
+
 ## Update or uninstall
 
 To update a Git installation, disable HDES and repeat the Git installation using the same repository subdirectory.
@@ -199,6 +214,7 @@ Removing the plugin file does not erase its stored preferences.
 ## Development
 
 Use Node.js 22 or newer and run `npm ci` followed by `npm run verify` in the source checkout.
+Inbox behavior tests also require Chrome or Chromium; set `CHROME_BIN` to its executable when it is not installed at a standard system path.
 All build artifacts belong in `hdes/`, not `dist/`.
 
 ```text
@@ -237,7 +253,8 @@ The CI workflow runs `npm run verify` on Linux, Windows, and macOS; its configur
 
 ## Security
 
-HDES makes no network requests and accesses no filesystem at runtime.
+HDES accesses no filesystem at runtime.
+Inbox reads metadata and live activity through the existing Desktop bridge and host QueryClient, without a separate backend or network client.
 HDES preferences use plugin-scoped `ctx.storage`; chat pinning and moving chats into projects remain native Hermes actions.
 Desktop plugins run with renderer authority and are **not sandboxed**.
 Review a plugin's source before enabling it.
