@@ -872,6 +872,10 @@ ${topLayout} > [data-hdes-dynamic-inbox-owned='island'] + [data-slot='sidebar-gr
 ${topLayout} > [data-hdes-dynamic-inbox-owned='island'][data-hdes-dynamic-inbox-expanded='true']:has(+ [data-slot='sidebar-group'] > [data-slot='sidebar-group-content']):has(+ [data-slot='sidebar-group'] + [data-slot='sidebar-group'] > [data-slot='sidebar-group-content']) { padding-bottom:calc(2 * var(--spacing,4px))!important; }
 ${topLayout} > [data-slot='sidebar-group'][class~='flex-1']:not([data-hdes-dynamic-inbox-owned]):has(> [data-slot='sidebar-group-content']) { flex:1 1 0!important; max-height:none!important; }
 
+/* Portal owns section spacing; do not reserve the classic Inbox viewport. */
+.portal-sidebar-sections > [data-hdes-dynamic-inbox-owned='island'] { flex:0 1 auto!important; min-height:0!important; max-height:max(35%,4rem); padding-bottom:0; }
+.portal-sidebar-sections > [data-hdes-dynamic-inbox-owned='island'] > [data-slot='sidebar-group-content'] { flex:0 1 auto; }
+
 html[data-hdes-dynamic-sidebar='true'] [data-hdes-dynamic-inbox-owned] button:not(:where([data-hdes-dynamic-inbox-row-ui] button)) { color:inherit; background:transparent; border:0; cursor:pointer; }
 html[data-hdes-dynamic-sidebar='true'] [data-hdes-dynamic-inbox-owned] button:not(:where([data-hdes-dynamic-inbox-row-ui] button)):not([data-hdes-dynamic-inbox-header]):hover { background:var(--ui-control-hover-background); }
 html[data-hdes-dynamic-sidebar='true'] [data-hdes-dynamic-inbox-owned] button:not(:where([data-hdes-dynamic-inbox-row-ui] button)):focus-visible { outline:1px solid var(--ui-accent); }

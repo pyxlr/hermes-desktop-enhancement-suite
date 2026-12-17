@@ -8,7 +8,7 @@ import { host as host2 } from "@hermes/plugin-sdk";
 var PLUGIN_ID = "hdes";
 var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
 var PLUGIN_VERSION = "0.1.0";
-var PLUGIN_BUILD = "03efedac81a006e3addba7cbac6bb972f3ff76a3";
+var PLUGIN_BUILD = "dff8219969889f765b0b7ca0b72f09912c56d61d";
 
 // src/settings.js
 import { jsxs as jsxs8, jsx as jsx8 } from "react/jsx-runtime";
@@ -4605,6 +4605,10 @@ ${topLayout} > [data-hdes-dynamic-inbox-owned='island'] + [data-slot='sidebar-gr
 /* Double the native spacing unit only when all three sections are open. */
 ${topLayout} > [data-hdes-dynamic-inbox-owned='island'][data-hdes-dynamic-inbox-expanded='true']:has(+ [data-slot='sidebar-group'] > [data-slot='sidebar-group-content']):has(+ [data-slot='sidebar-group'] + [data-slot='sidebar-group'] > [data-slot='sidebar-group-content']) { padding-bottom:calc(2 * var(--spacing,4px))!important; }
 ${topLayout} > [data-slot='sidebar-group'][class~='flex-1']:not([data-hdes-dynamic-inbox-owned]):has(> [data-slot='sidebar-group-content']) { flex:1 1 0!important; max-height:none!important; }
+
+/* Portal owns section spacing; do not reserve the classic Inbox viewport. */
+.portal-sidebar-sections > [data-hdes-dynamic-inbox-owned='island'] { flex:0 1 auto!important; min-height:0!important; max-height:max(35%,4rem); padding-bottom:0; }
+.portal-sidebar-sections > [data-hdes-dynamic-inbox-owned='island'] > [data-slot='sidebar-group-content'] { flex:0 1 auto; }
 
 html[data-hdes-dynamic-sidebar='true'] [data-hdes-dynamic-inbox-owned] button:not(:where([data-hdes-dynamic-inbox-row-ui] button)) { color:inherit; background:transparent; border:0; cursor:pointer; }
 html[data-hdes-dynamic-sidebar='true'] [data-hdes-dynamic-inbox-owned] button:not(:where([data-hdes-dynamic-inbox-row-ui] button)):not([data-hdes-dynamic-inbox-header]):hover { background:var(--ui-control-hover-background); }
