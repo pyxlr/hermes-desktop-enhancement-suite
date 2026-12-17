@@ -10,6 +10,7 @@ import { mountNavigationPin } from './features/navigation-pin.js';
 import { createSessionShiftPin } from './features/session-shift-pin.js';
 import { createChatNewIcon } from './features/chat-new-icon.js';
 import { createPinnedChatDetails } from './features/pinned-chat-details.js';
+import { createSessionProjectDrop } from './features/session-project-drop.js';
 
 export default {
   id: PLUGIN_ID,
@@ -37,10 +38,13 @@ export default {
     const pinnedDetails = createPinnedChatDetails(ctx, host);
     ctx.onDispose(() => pinnedDetails.dispose());
     pinnedDetails.mount(document);
+    const sessionProjectDrop = createSessionProjectDrop(ctx, host);
+    ctx.onDispose(() => sessionProjectDrop.dispose());
+    sessionProjectDrop.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
-      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon, pinnedDetails }),
+      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop }),
     });
     startFeatures(ctx, features);
   },

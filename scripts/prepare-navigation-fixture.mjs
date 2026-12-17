@@ -18,7 +18,7 @@ if (start < 0 || end < 0) throw new Error('Unsupported host CSS: rail geometry s
 const html = (await readFile(resolve(repo, 'tests/navigation-layout.html'), 'utf8'))
   .replace('<script type="module"', `<style>${css.slice(start, end)}\n${await readFile(resolve(desktop, 'src/components/ui/agent-orb.css'), 'utf8')}</style>\n<script type="module"`);
 await writeFile(resolve(out, 'index.html'), html);
-await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const host={agents:async()=>window.testAgentRoster??{agents:[]}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
+await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const host={agents:async()=>window.testAgentRoster??{agents:[]},notify:(notice)=>{(window.notices??=[]).push(notice);return String(window.notices.length);}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
 import { createElement } from 'react';
@@ -35,6 +35,62 @@ window.mountNativeTab = (container, onPin) => {
         createElement(ContextMenu.Item, { onSelect: onPin },
           createElement('i', { className: 'codicon codicon-pin' }), 'Pin')))));
   return () => root.unmount();
+};
+// Mirrors the host portal sidebar contract (simplified-session-list.tsx, portal-agent-projects.tsx,
+// session-actions-menu.tsx): owner-qualified row keys, project items and the native Move to project submenu.
+window.mountNativeProjectSidebar = (container, initial, onMove) => {
+  const root = createRoot(container);
+  let state = structuredClone(initial);
+  const h = createElement;
+  const row = (agent, session) => h(ContextMenu.Root, { key: session.key },
+    h(ContextMenu.Trigger, { asChild: true },
+      h('div', { className: 'portal-session-item', 'data-session-key': session.key,
+        'data-actions': session.ambiguous ? undefined : '' },
+        h('div', { className: 'portal-session-row', 'data-provisional': session.provisional ? 'true' : undefined,
+          onPointerDown: () => { window.nativeRowPresses = (window.nativeRowPresses ?? 0) + 1; } },
+          h('button', { className: 'portal-session-open', type: 'button' },
+            h('span', { className: 'portal-session-title', 'data-slot': 'session-title' }, session.title))),
+        h('button', { className: 'portal-row-action', type: 'button', 'aria-label': 'Session actions' }, '...'))),
+    h(ContextMenu.Portal, null,
+      h(ContextMenu.Content, { 'data-slot': 'context-menu-content' },
+        h(ContextMenu.Item, { 'data-slot': 'context-menu-item' }, h('i', { className: 'codicon codicon-pin' }), 'Pin'),
+        h(ContextMenu.Sub, null,
+          h(ContextMenu.SubTrigger, { 'data-slot': 'context-menu-sub-trigger', disabled: Boolean(state.moveDisabled) },
+            h('i', { className: 'codicon codicon-folder' }), h('span', null, 'Move to project')),
+          h(ContextMenu.Portal, null,
+            h(ContextMenu.SubContent, { 'data-slot': 'context-menu-sub-content' },
+              h('div', { className: 'portal-project-submenu-heading' }, agent.profile + ' projects'),
+              ...agent.projects.filter((project) => !project.hiddenFromMenu).map((project) =>
+                h(ContextMenu.Item, { key: project.id, 'data-slot': 'context-menu-item', onSelect: () => {
+                  if (session.project === project.id) return;
+                  onMove({ sessionKey: session.key, projectId: project.id });
+                  state = structuredClone(state);
+                  const moved = state.agents.flatMap((item) => item.sessions).find((item) => item.key === session.key);
+                  if (moved) moved.project = project.id;
+                  render();
+                } },
+                h('i', { className: 'codicon codicon-' + (project.icon || 'folder') }),
+                h('span', { className: 'truncate' }, project.name),
+                session.project === project.id ? h('i', { className: 'codicon codicon-check ml-auto' }) : null))))))));
+  const render = () => root.render(h('aside', { className: 'portal-sidebar' },
+    h('section', { 'data-slot': 'pinned-section' }, ...state.pinned.map((session) =>
+      row(state.agents.find((agent) => agent.profile === session.agent), session))),
+    ...state.agents.map((agent) => h('div', { key: agent.profile, 'data-slot': 'agent-group', role: 'group',
+      'aria-label': agent.label + ' · ' + agent.gateway },
+      h('div', { 'data-slot': 'agent-heading' }, agent.label),
+      h('div', { className: 'portal-agent-projects', 'data-slot': 'portal-agent-projects' },
+        ...agent.projects.map((project) => h('div', { key: project.id, className: 'portal-project-group',
+          'data-slot': 'portal-project-group', 'data-open': 'true' },
+          h('div', { className: 'portal-project-item', 'data-slot': 'portal-project-item', draggable: true,
+            style: { display: 'block', minHeight: '28px' } },
+            h('button', { className: 'portal-project-row', 'data-slot': 'portal-project-row', type: 'button' },
+              h('span', { className: 'portal-project-name' }, project.name))),
+          h('div', { className: 'portal-project-chats' },
+            ...agent.sessions.filter((session) => session.project === project.id).map((session) => row(agent, session)))))),
+      h('div', { className: 'portal-session-list' },
+        ...agent.sessions.filter((session) => !session.project).map((session) => row(agent, session)))))));
+  render();
+  return { unmount: () => root.unmount(), update(next) { state = structuredClone(next); render(); } };
 };
 window.pages=[]; window.cleanups=[];
 window.ctx={

@@ -1,6 +1,6 @@
 # Hermes Desktop Enhancement Suite
 
-HDES adds navigation spacing, hover expansion, Shift-click chat pinning, a New chat header control, and configurable pinned chat details to Hermes Desktop's redesigned interface.
+HDES adds navigation spacing, hover expansion, Shift-click chat pinning, a New chat header control, configurable pinned chat details, and dragging chats into project folders to Hermes Desktop's redesigned interface.
 It is an opt-in community plugin that uses the public Desktop Plugin SDK without patching Hermes source.
 
 [Features](#features) · [Install](#install) · [Usage](#usage) · [Development](#development)
@@ -21,6 +21,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Shift-click chat pinning | Forwards Shift + left click on stored chat rows to Hermes's native pin action | Disabled |
 | New chat header control | Combines New chat with the native agent picker on its right when multiple agents are available | Disabled |
 | Pinned chat details | Independently shows agent and machine labels, with optional native agent artwork | Labels enabled; artwork disabled |
+| Drag chats into projects | Moves a sidebar chat dropped on a project folder of its agent through the native Move to project action | Disabled |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -153,6 +154,26 @@ Renamed agents are matched through the native agent roster while preserving thei
 The logo retains the agent name as its tooltip and accessible label; the machine remains independently configurable.
 When matching sidebar artwork is absent or ambiguous, HDES keeps the name rather than showing another machine's agent logo.
 
+### Drag chats into project folders
+
+Under **Chats Sidebar**, enable **Drag chats into project folders**.
+Drag a chat row from an agent's list onto one of that agent's project folders and release it there.
+While you drag, a valid folder shows a solid outline, the chat's current folder a thin dashed outline, and an invalid folder a dimmed dashed outline.
+HDES moves the chat through the row's native **Move to project** action, so Hermes keeps its owner routing, success message, Undo button and error messages.
+HDES opens the native menu with its contents hidden, selects the folder, and lets the menu close again.
+Dropping a chat on its current folder, outside any folder, or after pressing Escape changes nothing.
+HDES refuses with an error notification any drop on another agent's folder, on a folder whose name another folder of the same agent shares, or while a move is still in progress.
+Dropping a pinned chat on a folder is refused the same way, and unsent drafts are ignored; use the chat context menu for them.
+Dragging works with a mouse or pen; keyboard and touch users keep the native **Move to project** menu.
+When the native action is unavailable or does not respond within 1.5 seconds, HDES shows an error notification and the reason in its settings rather than writing project membership itself.
+HDES does not cancel native chat dragging, list reordering, project folder reordering, tab dragging or file drops; it acts only when a chat is released over a project folder.
+The option is disabled by default; disabling or unloading HDES removes its listeners, outlines and styles.
+
+> [!NOTE]
+> This feature has only been exercised in the Chromium fixture, not in a live Hermes Desktop.
+> Whether a drop near a folder's edge also triggers Hermes's native list reordering is not verified.
+> Whether the hidden native menu stays invisible through its closing animation is not verified; it may briefly appear.
+
 ## Update or uninstall
 
 To update a Git installation, disable HDES and repeat the Git installation using the same repository subdirectory.
@@ -198,7 +219,7 @@ See the [architecture guide](docs/architecture.md) for the registration contract
 Local verification covers plugin identity, opt-in registration, settings-page output, validation, persistence failures, and cleanup success and failure paths.
 The tests execute the built file with a minimal React substitute and a plugin-context fixture.
 Additional isolated Chromium tests use current Hermes navigation CSS and real React, with SDK controls substituted by native elements.
-They cover navigation geometry, hover timing, sidebar pinning, Shift-click forwarding, New chat split-control geometry, pinned detail visibility and artwork, native window clearance, classic-shell fallback, reload, reset, and cleanup.
+They cover navigation geometry, hover timing, sidebar pinning, Shift-click forwarding, New chat split-control geometry, pinned detail visibility and artwork, dragging chats into project folders through the host's Radix menu, native window clearance, classic-shell fallback, reload, reset, and cleanup.
 These tests do **not** prove Electron rendering, live activation, or compatibility across Hermes releases.
 The optional Chromium setup is documented in the [architecture guide](docs/architecture.md#optional-chromium-geometry-tests).
 The CI workflow runs `npm run verify` on Linux, Windows, and macOS; its configuration alone does not prove that a remote run passed.
@@ -206,7 +227,7 @@ The CI workflow runs `npm run verify` on Linux, Windows, and macOS; its configur
 ## Security
 
 HDES makes no network requests and accesses no filesystem at runtime.
-HDES preferences use plugin-scoped `ctx.storage`; chat pinning remains a native Hermes action.
+HDES preferences use plugin-scoped `ctx.storage`; chat pinning and moving chats into projects remain native Hermes actions.
 Desktop plugins run with renderer authority and are **not sandboxed**.
 Review a plugin's source before enabling it.
 

@@ -105,13 +105,16 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.match(chats, /Show agent on pinned chats/);
   assert.match(chats, /Show machine on pinned chats/);
   assert.match(chats, /Show agent logo instead of name/);
+  assert.match(chats, /Drag chats into project folders/);
+  assert.doesNotMatch(left, /Drag chats into project folders/);
+  assert.equal((rendered.match(/"aria-label":"Drag chats into project folders"/g) ?? []).length, 1);
   assert.match(chats, /New chat icon background color/);
   assert.match(chats, /"type":"color"/);
   assert.doesNotMatch(left, /Enable chat pin shortcuts/);
   assert.match(left, /Navigation icon spacing/);
   assert.match(left, /Enable hover expansion/);
   assert.equal((rendered.match(/"aria-label":"Enable chat pin shortcuts"/g) ?? []).length, 1);
-  assert.equal(cleanups.length, 7);
+  assert.equal(cleanups.length, 8);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

@@ -54,5 +54,7 @@ In another terminal, run:
 node tests/navigation-browser.mjs http://127.0.0.1:8766
 ```
 
+Run the other `tests/*-browser.mjs` files against the same URL, for example `node tests/session-project-drop-browser.mjs http://127.0.0.1:8766`.
 The fixture uses actual host rail CSS, real React, synthetic navigation content, and native-element substitutes for SDK controls.
+The project drop fixture renders the host's own Radix context menu with the native session-row, project-folder and Move to project contracts.
 It is not a full Desktop E2E test.
