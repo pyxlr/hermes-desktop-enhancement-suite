@@ -5,6 +5,7 @@ import { Button, Input } from '@hermes/plugin-sdk';
 import { HoverSettings } from './hover-settings.js';
 import { SessionGestureSettings } from './session-gesture-settings.js';
 import { ChatNewIconSettings } from './chat-new-icon-settings.js';
+import { PinnedChatDetailsSettings } from './pinned-chat-details-settings.js';
 
 function NavigationSettings({ navigation }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
@@ -73,7 +74,7 @@ const hint = (text) => jsx('p', {
   className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
 });
 
-export function SettingsPage({ navigation, hover, shiftPin, newChatIcon }) {
+export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails }) {
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
@@ -103,6 +104,7 @@ export function SettingsPage({ navigation, hover, shiftPin, newChatIcon }) {
         ] }),
         jsxs(SettingsGroup, { id: 'hdes-chats-sidebar', title: 'Chats Sidebar', children: [
           jsx(SessionGestureSettings, { shiftPin }), jsx(ChatNewIconSettings, { newChatIcon }),
+          jsx(PinnedChatDetailsSettings, { pinnedDetails }),
         ] }),
         jsx(SettingsGroup, { id: 'hdes-chat', title: 'Chat', children:
           hint('Chat tab pin shortcuts are configured in Chats Sidebar. Individual messages are unaffected.') }),

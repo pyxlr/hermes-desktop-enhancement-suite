@@ -8,6 +8,7 @@ import { createNavigationHover } from './features/navigation-hover.js';
 import { mountNavigationPin } from './features/navigation-pin.js';
 import { createSessionShiftPin } from './features/session-shift-pin.js';
 import { createChatNewIcon } from './features/chat-new-icon.js';
+import { createPinnedChatDetails } from './features/pinned-chat-details.js';
 
 export default {
   id: PLUGIN_ID,
@@ -32,10 +33,13 @@ export default {
     const newChatIcon = createChatNewIcon(ctx);
     ctx.onDispose(() => newChatIcon.dispose());
     newChatIcon.mount(document);
+    const pinnedDetails = createPinnedChatDetails(ctx);
+    ctx.onDispose(() => pinnedDetails.dispose());
+    pinnedDetails.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
-      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon }),
+      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon, pinnedDetails }),
     });
     startFeatures(ctx, features);
   },

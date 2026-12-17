@@ -130,6 +130,19 @@ The icon forwards clicks to the native button, preserving Hermes's selected agen
 An existing agent picker remains available in its original row.
 The option is disabled by default; disabling or unloading HDES restores the original row.
 
+### Pinned chat details
+
+Under **Chats Sidebar**, use **Show agent on pinned chats** and **Show machine on pinned chats** independently.
+Both options are on by default and are saved locally.
+Turning both off leaves the title and timestamp without an empty separator.
+HDES preserves native chat actions and updates the displayed details when Hermes replaces or updates a row.
+Machine names are shown only when Hermes supplies them; HDES does not infer machine identity.
+Unpinned rows and classic layouts remain unchanged, and unloading HDES restores the native labels.
+Enable **Show agent logo instead of name** to replace the name with the matching agent's current sidebar artwork.
+The option is off by default and requires **Show agent on pinned chats**.
+The logo retains the agent name as its tooltip and accessible label; the machine remains independently configurable.
+When matching sidebar artwork is absent or ambiguous, HDES keeps the name rather than showing another machine's agent logo.
+
 ## Update or uninstall
 
 To update a Git installation, disable HDES and repeat the Git installation using the same repository subdirectory.
