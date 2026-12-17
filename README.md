@@ -3,7 +3,7 @@
 HDES adds navigation spacing, hover expansion, and a Shift-click chat-pinning shortcut to Hermes Desktop's redesigned interface.
 It is an opt-in community plugin that uses the public Desktop Plugin SDK without patching Hermes source.
 
-[Features](#features) · [Install](#install) · [Usage](#usage) · [Migrate from HDEP](#migrate-from-hdep) · [Development](#development)
+[Features](#features) · [Install](#install) · [Usage](#usage) · [Development](#development)
 
 > [!IMPORTANT]
 > **Early-stage project.**
@@ -53,8 +53,6 @@ Do not paste a GitHub `/blob/.../plugin.js` page URL.
 This Git installation follows the repository's default branch, `main`; it is not pinned to a tagged release.
 HDES is disabled by default and requires the host's `registerSettingsPage` API.
 If HDES does not appear, rescan the plugin inventory or use **Reload desktop plugins** where supported.
-
-If you previously installed HDEP, follow [Migrate from HDEP](#migrate-from-hdep) before enabling HDES.
 
 ### Manual installation from source
 
@@ -131,21 +129,6 @@ HDES hides the native New chat text button and adds its icon first in the Chats 
 The icon forwards clicks to the native button, preserving Hermes's selected agent and chat creation behavior.
 An existing agent picker remains available in its original row.
 The option is disabled by default; disabling or unloading HDES restores the original row.
-
-## Migrate from HDEP
-
-The project is now **Hermes Desktop Enhancement Suite (HDES)**.
-The plugin ID changed from `hdep` to `hdes`, so Hermes treats it as a separate plugin.
-
-1. Note your existing settings and disable the old HDEP entry.
-2. Install HDES using the [Git or manual installation instructions](#install).
-3. Rescan or reload Desktop plugins, then enable **Hermes Desktop Enhancement Suite**.
-4. Reapply your preferences under **Settings > Plugins > HDES**.
-5. Remove only the old `<desktop-plugin-root>/hdep/` directory when you no longer need it.
-
-Do not enable HDEP and HDES simultaneously; both modify the same UI.
-HDES starts with default settings in the separate `hermes.plugin.hdes.*` namespace.
-Existing settings under the old namespace are retained but are not automatically imported.
 
 ## Update or uninstall
 
