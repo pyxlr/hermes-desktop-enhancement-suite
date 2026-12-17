@@ -1,6 +1,6 @@
 # Hermes Desktop Enhancement Suite
 
-HDES adds navigation spacing, hover expansion, Shift-click chat pinning, a New chat header control, configurable pinned chat details, and dragging chats into project folders to Hermes Desktop's redesigned interface.
+HDES adds navigation spacing, hover expansion, Shift-click chat pinning, a New chat header control, configurable pinned chat details, dragging chats into project folders, and tab bar text size and weight to Hermes Desktop's redesigned interface.
 It is an opt-in community plugin that uses the public Desktop Plugin SDK without patching Hermes source.
 
 [Features](#features) · [Install](#install) · [Usage](#usage) · [Development](#development)
@@ -22,6 +22,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | New chat header control | Combines New chat with the native agent picker on its right when multiple agents are available | Disabled |
 | Pinned chat details | Independently shows agent and machine labels, with optional native agent artwork | Labels enabled; artwork disabled |
 | Drag chats into projects | Moves a sidebar chat dropped on a project folder of its agent through the native Move to project action | Disabled |
+| Tab bar text | Independently sets the font size and weight of tab titles | Hermes default |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -173,6 +174,16 @@ The option is disabled by default; disabling or unloading HDES removes its liste
 > This feature has only been exercised in the Chromium fixture, not in a live Hermes Desktop.
 > Whether a drop near a folder's edge also triggers Hermes's native list reordering is not verified.
 > Whether the hidden native menu stays invisible through its closing animation is not verified; it may briefly appear.
+
+### Tab bar text
+
+Under **Chat > Tab bar text**, enter a **Tab font size (px)** from 8 to 20 or a **Tab font weight** from 100 to 900 in steps of 100, then choose **Apply**.
+The new value applies immediately to the titles of active and inactive tabs, including vertical tabs and the single-tab title pill.
+Tab icons, agent avatars, close buttons, sidebar and chat text keep their native typography.
+Size and weight are saved locally and independently; **Hermes default** next to each field restores only that value.
+Invalid input shows an error and leaves the tabs unchanged.
+Both fields are empty by default, keeping Hermes's native typography, and unloading HDES removes the override.
+Large sizes are not clamped to the tab height, so long titles may truncate earlier.
 
 ## Update or uninstall
 

@@ -7,6 +7,7 @@ import { SessionGestureSettings } from './session-gesture-settings.js';
 import { ChatNewIconSettings } from './chat-new-icon-settings.js';
 import { PinnedChatDetailsSettings } from './pinned-chat-details-settings.js';
 import { SessionProjectDropSettings } from './session-project-drop-settings.js';
+import { TabTypographySettings } from './tab-typography-settings.js';
 
 function NavigationSettings({ navigation }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
@@ -47,6 +48,7 @@ function NavigationSettings({ navigation }) {
           jsx(Button, { type: 'submit', children: 'Apply' }),
           jsx(Button, {
             type: 'button', variant: 'outline', children: 'Hermes default',
+            'aria-label': 'Reset navigation spacing to Hermes default',
             onClick: () => { if (navigation.set(null)) setDraft(null); },
           }),
         ],
@@ -75,7 +77,7 @@ const hint = (text) => jsx('p', {
   className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
 });
 
-export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop }) {
+export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography }) {
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
@@ -108,8 +110,10 @@ export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedD
           jsx(PinnedChatDetailsSettings, { pinnedDetails }),
           jsx(SessionProjectDropSettings, { sessionProjectDrop }),
         ] }),
-        jsx(SettingsGroup, { id: 'hdes-chat', title: 'Chat', children:
-          hint('Chat tab pin shortcuts are configured in Chats Sidebar. Individual messages are unaffected.') }),
+        jsxs(SettingsGroup, { id: 'hdes-chat', title: 'Chat', children: [
+          jsx(TabTypographySettings, { tabTypography }),
+          hint('Chat tab pin shortcuts are configured in Chats Sidebar. Individual messages are unaffected.'),
+        ] }),
         jsx(SettingsGroup, { id: 'hdes-right-sidebar', title: 'Right Sidebar', children:
           hint('No settings for this area yet.') }),
       ] }),

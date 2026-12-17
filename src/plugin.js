@@ -11,6 +11,7 @@ import { createSessionShiftPin } from './features/session-shift-pin.js';
 import { createChatNewIcon } from './features/chat-new-icon.js';
 import { createPinnedChatDetails } from './features/pinned-chat-details.js';
 import { createSessionProjectDrop } from './features/session-project-drop.js';
+import { createTabTypography } from './features/tab-typography.js';
 
 export default {
   id: PLUGIN_ID,
@@ -41,10 +42,15 @@ export default {
     const sessionProjectDrop = createSessionProjectDrop(ctx, host);
     ctx.onDispose(() => sessionProjectDrop.dispose());
     sessionProjectDrop.mount(document);
+    const tabTypography = createTabTypography(ctx);
+    ctx.onDispose(() => tabTypography.dispose());
+    tabTypography.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
-      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop }),
+      render: () => jsx(SettingsPage, {
+        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography,
+      }),
     });
     startFeatures(ctx, features);
   },

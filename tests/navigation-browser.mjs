@@ -19,7 +19,8 @@ run('open', url);
 run('wait', '--fn', 'window.ready === true');
 evaluate(`if(document.querySelector('nav').getBoundingClientRect().width !== 80) throw Error('Native baseline');`);
 run('find', 'label', 'Horizontal padding per side (px)', 'fill', '4');
-run('find', 'role', 'button', 'click', '--name', 'Apply');
+// Exact names: substring matches also hit "Apply hover settings" and the tab typography buttons.
+run('find', 'role', 'button', 'click', '--name', 'Apply', '--exact');
 console.log(evaluate(`
   const nav=document.querySelector('nav');
   const glyphs=[...document.querySelectorAll('.portal-nav-row-icon')];
@@ -53,6 +54,6 @@ console.log(evaluate(`
 run('open', url);
 run('wait', '--fn', 'window.ready === true');
 console.log(evaluate(`if(document.querySelector('nav').getBoundingClientRect().width!==48) throw Error('Reload did not restore saved spacing'); return 'PASS: reload';`));
-run('find', 'role', 'button', 'click', '--name', 'Hermes default');
+run('find', 'role', 'button', 'click', '--name', 'Reset navigation spacing to Hermes default', '--exact');
 console.log(evaluate(`if(document.querySelector('nav').getBoundingClientRect().width!==80) throw Error('Reset'); return 'PASS: reset';`));
 run('close');

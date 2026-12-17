@@ -18,6 +18,17 @@ if (start < 0 || end < 0) throw new Error('Unsupported host CSS: rail geometry s
 const html = (await readFile(resolve(repo, 'tests/navigation-layout.html'), 'utf8'))
   .replace('<script type="module"', `<style>${css.slice(start, end)}\n${await readFile(resolve(desktop, 'src/components/ui/agent-orb.css'), 'utf8')}</style>\n<script type="module"`);
 await writeFile(resolve(out, 'index.html'), html);
+// Host tab strip and single-tab pill CSS with its tokens; loaded only by tab tests so rail geometry stays as-is.
+const section = (marker) => {
+  const from = css.indexOf(marker);
+  const to = css.indexOf('\n/* ── ', from + marker.length);
+  if (from < 0 || to < 0) throw new Error(`Unsupported host CSS: ${marker} section not found`);
+  return css.slice(from, to);
+};
+const tokens = await Promise.all(['raw', 'color', 'type', 'space', 'shape', 'motion', 'bridge']
+  .map((name) => readFile(resolve(desktop, `src/app/redesign/tokens/${name}.css`), 'utf8')));
+await writeFile(resolve(out, 'host-tabs.css'), [...tokens.map((text) => text.replace(/@font-face\s*\{[^}]*\}/g, '')),
+  section('/* ── Zone tab strips'), section('/* ── Chat bar and floating chat chrome')].join('\n'));
 await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const host={agents:async()=>window.testAgentRoster??{agents:[]},notify:(notice)=>{(window.notices??=[]).push(notice);return String(window.notices.length);}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
