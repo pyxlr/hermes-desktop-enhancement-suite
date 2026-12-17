@@ -8,7 +8,7 @@ import { host as host2 } from "@hermes/plugin-sdk";
 var PLUGIN_ID = "hdes";
 var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
 var PLUGIN_VERSION = "0.1.0";
-var PLUGIN_BUILD = "555d6e3cad66206560c4c7b3feb5b96c2b88f948";
+var PLUGIN_BUILD = "03efedac81a006e3addba7cbac6bb972f3ff76a3";
 
 // src/settings.js
 import { jsxs as jsxs8, jsx as jsx8 } from "react/jsx-runtime";
@@ -3466,6 +3466,8 @@ var CODEX_INBOX_ROW_UI_CSS = `
 [data-hdes-dynamic-inbox-row-ui] [data-hdes-dynamic-inbox-title-wrap] { min-width:0; flex:1; align-self:center; }
 [data-hdes-dynamic-inbox-row-ui] [data-hdes-dynamic-inbox-label] { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8125rem; line-height:1.35; font-weight:400; color:var(--ui-text-secondary,inherit); }
 [data-hdes-dynamic-inbox-row-ui]:is(:hover,:focus-within,[data-active='true']) [data-hdes-dynamic-inbox-label] { color:var(--ui-text-primary,inherit); }
+/* Portal chat rows inherit their title type from the native sidebar. */
+.portal-sidebar [data-hdes-dynamic-inbox-row-ui] [data-hdes-dynamic-inbox-label] { font-family:inherit; font-size:var(--portal-type-ui-size); font-weight:var(--portal-sidebar-row-weight); line-height:var(--portal-sidebar-row-line); }
 [data-hdes-dynamic-inbox-row-ui] > [data-row-actions] { display:flex; flex-shrink:0; align-items:center; align-self:stretch; }
 [data-hdes-dynamic-inbox-row-ui] > [data-row-actions] > button { box-sizing:border-box; display:inline-flex; width:1.5rem; height:1.5rem; flex-shrink:0; align-items:center; justify-content:center; padding:0; border:0; border-radius:4px; background:transparent; color:var(--ui-text-secondary,inherit); font:inherit; cursor:pointer; opacity:0; pointer-events:none; transition:opacity 100ms; }
 [data-hdes-dynamic-inbox-row-ui]:is(:hover,:focus-within) > [data-row-actions] > button { opacity:1; pointer-events:auto; }

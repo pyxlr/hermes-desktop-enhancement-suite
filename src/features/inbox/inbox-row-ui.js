@@ -38,6 +38,8 @@ const CODEX_INBOX_ROW_UI_CSS = `
 [data-hdes-dynamic-inbox-row-ui] [data-hdes-dynamic-inbox-title-wrap] { min-width:0; flex:1; align-self:center; }
 [data-hdes-dynamic-inbox-row-ui] [data-hdes-dynamic-inbox-label] { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8125rem; line-height:1.35; font-weight:400; color:var(--ui-text-secondary,inherit); }
 [data-hdes-dynamic-inbox-row-ui]:is(:hover,:focus-within,[data-active='true']) [data-hdes-dynamic-inbox-label] { color:var(--ui-text-primary,inherit); }
+/* Portal chat rows inherit their title type from the native sidebar. */
+.portal-sidebar [data-hdes-dynamic-inbox-row-ui] [data-hdes-dynamic-inbox-label] { font-family:inherit; font-size:var(--portal-type-ui-size); font-weight:var(--portal-sidebar-row-weight); line-height:var(--portal-sidebar-row-line); }
 [data-hdes-dynamic-inbox-row-ui] > [data-row-actions] { display:flex; flex-shrink:0; align-items:center; align-self:stretch; }
 [data-hdes-dynamic-inbox-row-ui] > [data-row-actions] > button { box-sizing:border-box; display:inline-flex; width:1.5rem; height:1.5rem; flex-shrink:0; align-items:center; justify-content:center; padding:0; border:0; border-radius:4px; background:transparent; color:var(--ui-text-secondary,inherit); font:inherit; cursor:pointer; opacity:0; pointer-events:none; transition:opacity 100ms; }
 [data-hdes-dynamic-inbox-row-ui]:is(:hover,:focus-within) > [data-row-actions] > button { opacity:1; pointer-events:auto; }
