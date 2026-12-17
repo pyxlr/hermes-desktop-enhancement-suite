@@ -1,6 +1,6 @@
 # Hermes Desktop Enhancement Suite
 
-HDES adds navigation spacing, hover expansion, and a Shift-click chat-pinning shortcut to Hermes Desktop's redesigned interface.
+HDES adds navigation spacing, hover expansion, Shift-click chat pinning, a New chat header control, and configurable pinned chat details to Hermes Desktop's redesigned interface.
 It is an opt-in community plugin that uses the public Desktop Plugin SDK without patching Hermes source.
 
 [Features](#features) · [Install](#install) · [Usage](#usage) · [Development](#development)
@@ -19,12 +19,14 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Hover expansion | Opens navigation on hover, with separate expand and collapse delays | Disabled |
 | Sidebar pin | Keeps expanded navigation open after mouse leave when hover is enabled | Unpinned |
 | Shift-click chat pinning | Forwards Shift + left click on stored chat rows to Hermes's native pin action | Disabled |
+| New chat header control | Combines New chat with the native agent picker on its right when multiple agents are available | Disabled |
+| Pinned chat details | Independently shows agent and machine labels, with optional native agent artwork | Labels enabled; artwork disabled |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
 Disabling or reloading the plugin removes its injected UI, styles, and event handlers.
 
-Colors, typography, icon size, and vertical spacing remain unchanged.
+Navigation spacing leaves colors, typography, icon size, and vertical spacing unchanged.
 Spacing overrides leave expanded navigation and live dragging at native geometry.
 The classic shell is not a customization target.
 There is no verified before-and-after Desktop showcase yet.
@@ -127,7 +129,14 @@ The tab shortcut requires a native pin action; unavailable actions are not repla
 Under **Chats Sidebar**, enable **Show new chat as a header icon**.
 HDES hides the native New chat text button and adds its icon first in the Chats header, before Read, Filter and Search.
 The icon forwards clicks to the native button, preserving Hermes's selected agent and chat creation behavior.
-An existing agent picker remains available in its original row.
+When Hermes exposes an agent picker, HDES displays its agent icon immediately to the right of New chat.
+The two controls share a background and outer frame, with separate click targets and no gap between them.
+Left-click the agent icon to open Hermes's native agent dropdown.
+Selecting an agent starts a new chat with that agent immediately, just like the original picker; it does not change the target of the next New chat click.
+The original row no longer occupies space, and the native picker retains its artwork, accessible label, and keyboard behavior.
+Without an agent picker, only the New chat icon appears.
+Use **New chat icon background color** to choose a custom background; when the controls are combined, the color applies to both halves.
+Choose **Hermes default** to restore the native theme colors.
 The option is disabled by default; disabling or unloading HDES restores the original row.
 
 ### Pinned chat details
@@ -188,7 +197,7 @@ See the [architecture guide](docs/architecture.md) for the registration contract
 Local verification covers plugin identity, opt-in registration, settings-page output, validation, persistence failures, and cleanup success and failure paths.
 The tests execute the built file with a minimal React substitute and a plugin-context fixture.
 Additional isolated Chromium tests use current Hermes navigation CSS and real React, with SDK controls substituted by native elements.
-They cover navigation geometry, hover timing, sidebar pinning, Shift-click forwarding, native window clearance, classic-shell fallback, reload, reset, and cleanup.
+They cover navigation geometry, hover timing, sidebar pinning, Shift-click forwarding, New chat split-control geometry, pinned detail visibility and artwork, native window clearance, classic-shell fallback, reload, reset, and cleanup.
 These tests do **not** prove Electron rendering, live activation, or compatibility across Hermes releases.
 The optional Chromium setup is documented in the [architecture guide](docs/architecture.md#optional-chromium-geometry-tests).
 The CI workflow runs `npm run verify` on Linux, Windows, and macOS; its configuration alone does not prove that a remote run passed.
