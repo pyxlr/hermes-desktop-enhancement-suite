@@ -3,12 +3,28 @@ export const PINNED_MACHINE_KEY = 'pinned-chat-machine.v1';
 export const PINNED_LOGO_KEY = 'pinned-chat-logo.v1';
 
 // Match the host's complete owner label, never a namesake on another machine.
-export function findPinnedAgentLogo(source) {
+export function findPinnedAgentLogo(source, agents = []) {
   const label = (source.textContent || '').trim();
+  const parts = label.split(' · ');
+  const profileLabel = parts[0];
+  const machine = parts.slice(1).join(' · ');
+  const displayName = (profile) => profile === 'default' ? 'Hermes' : profile;
+  const owners = agents.filter((agent) =>
+    displayName(agent.targetProfile || agent.profile) === profileLabel &&
+    (!machine || agent.connectionLabel === machine));
+  const names = new Set([profileLabel]);
+  if (owners.length === 1) {
+    const owner = owners[0];
+    for (const name of [owner.profileMetadata?.title, owner.profileMetadata?.display_name,
+      displayName(owner.profile)]) if (name) names.add(name.trim());
+  }
   const groups = [...(source.closest('.portal-sidebar')?.querySelectorAll('[data-slot="agent-group"]') || [])];
   const matches = groups.filter((group) => {
     const owner = group.getAttribute('aria-label') || '';
-    return label.includes(' · ') ? owner === label : owner.split(' · ')[0] === label;
+    const split = owner.lastIndexOf(' · ');
+    const name = split < 0 ? owner : owner.slice(0, split);
+    const gateway = split < 0 ? '' : owner.slice(split + 3);
+    return names.has(name) && (!machine || gateway === machine);
   });
   return matches.length === 1 ? matches[0].querySelector('[data-slot="agent-heading"] [data-slot="agent-orb"]') : null;
 }
@@ -22,7 +38,7 @@ export function projectPinnedLabel(label, showAgent, showMachine) {
   return [showAgent ? agent : '', showMachine ? machine : ''].filter(Boolean).join(' · ');
 }
 
-export function createPinnedChatDetails(ctx) {
+export function createPinnedChatDetails(ctx, host = {}) {
   let showAgent = ctx.storage.get(PINNED_AGENT_KEY, true) !== false;
   let showMachine = ctx.storage.get(PINNED_MACHINE_KEY, true) !== false;
   let showLogo = ctx.storage.get(PINNED_LOGO_KEY, false) === true;
@@ -31,6 +47,17 @@ export function createPinnedChatDetails(ctx) {
   let observer;
   let style;
   let disposed = false;
+  let agents = [];
+  let rosterGeneration = 0;
+  const refreshAgents = () => {
+    const generation = ++rosterGeneration;
+    if (!showLogo || disposed || typeof host?.agents !== 'function') return;
+    Promise.resolve().then(() => host.agents()).then((roster) => {
+      if (disposed || generation !== rosterGeneration) return;
+      agents = Array.isArray(roster?.agents) ? roster.agents : [];
+      if (document && showLogo) sync();
+    }).catch(() => {});
+  };
   const projections = new Map();
   const listeners = new Set();
   const clearProjection = (source, projection) => {
@@ -52,8 +79,8 @@ export function createPinnedChatDetails(ctx) {
         projection.className = source.className;
         projections.set(source, projection);
       }
-      const logo = showAgent && showLogo ? findPinnedAgentLogo(source) : null;
-      const text = projectPinnedLabel(source.textContent || '', showAgent && !logo, showMachine);
+      const logo = showLogo ? findPinnedAgentLogo(source, agents) : null;
+      const text = projectPinnedLabel(source.textContent || '', (showAgent || showLogo) && !logo, showMachine);
       const signature = JSON.stringify([text, logo?.outerHTML || '']);
       if (projection._hdesSignature !== signature) {
         projection.replaceChildren();
@@ -116,7 +143,7 @@ export function createPinnedChatDetails(ctx) {
       if (key === PINNED_AGENT_KEY) showAgent = value;
       else if (key === PINNED_MACHINE_KEY) showMachine = value;
       else showLogo = value;
-      error = ''; apply(); listeners.forEach((fn) => fn()); return true;
+      error = ''; apply(); refreshAgents(); listeners.forEach((fn) => fn()); return true;
     } catch {
       error = 'Pinned chat details could not be saved.';
       listeners.forEach((fn) => fn()); return false;
@@ -131,7 +158,7 @@ export function createPinnedChatDetails(ctx) {
     setAgent: (value) => set(PINNED_AGENT_KEY, value),
     setMachine: (value) => set(PINNED_MACHINE_KEY, value),
     setLogo: (value) => set(PINNED_LOGO_KEY, value),
-    mount(value) { document = value; apply(); },
-    dispose() { if (disposed) return; disposed = true; clear(); listeners.clear(); },
+    mount(value) { document = value; apply(); refreshAgents(); },
+    dispose() { if (disposed) return; disposed = true; rosterGeneration++; clear(); listeners.clear(); },
   };
 }

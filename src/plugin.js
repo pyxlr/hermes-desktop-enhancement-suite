@@ -1,4 +1,5 @@
 import { jsx } from 'react/jsx-runtime';
+import { host } from '@hermes/plugin-sdk';
 import { PLUGIN_ID, PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_BUILD } from './metadata.js';
 import { SettingsPage } from './settings.js';
 import { features } from './features/index.js';
@@ -33,7 +34,7 @@ export default {
     const newChatIcon = createChatNewIcon(ctx);
     ctx.onDispose(() => newChatIcon.dispose());
     newChatIcon.mount(document);
-    const pinnedDetails = createPinnedChatDetails(ctx);
+    const pinnedDetails = createPinnedChatDetails(ctx, host);
     ctx.onDispose(() => pinnedDetails.dispose());
     pinnedDetails.mount(document);
     ctx.registerSettingsPage({

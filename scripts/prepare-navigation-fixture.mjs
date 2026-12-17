@@ -16,9 +16,9 @@ const start = css.indexOf('/* ── Rails');
 const end = css.indexOf('@supports not selector(::-webkit-scrollbar)', start);
 if (start < 0 || end < 0) throw new Error('Unsupported host CSS: rail geometry section not found');
 const html = (await readFile(resolve(repo, 'tests/navigation-layout.html'), 'utf8'))
-  .replace('<script type="module"', `<style>${css.slice(start, end)}</style>\n<script type="module"`);
+  .replace('<script type="module"', `<style>${css.slice(start, end)}\n${await readFile(resolve(desktop, 'src/components/ui/agent-orb.css'), 'utf8')}</style>\n<script type="module"`);
 await writeFile(resolve(out, 'index.html'), html);
-await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
+await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; export const host={agents:async()=>window.testAgentRoster??{agents:[]}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
 import { createElement } from 'react';

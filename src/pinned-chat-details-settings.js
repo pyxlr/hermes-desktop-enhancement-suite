@@ -26,7 +26,7 @@ export function PinnedChatDetailsSettings({ pinnedDetails }) {
           'aria-label': 'Show agent logo instead of name' }), 'Show agent logo instead of name',
       ] }),
       jsx('p', { className: 'text-sm', style: { color: 'var(--ui-text-secondary)' },
-        children: 'Uses the matching agent artwork from the Chats Sidebar. Requires Show agent on pinned chats. If the matching artwork is unavailable or ambiguous, the name remains visible.' }),
+        children: 'Uses the matching agent artwork from the Chats Sidebar, even when Show agent on pinned chats is off. If the matching artwork is unavailable or ambiguous, the name remains visible.' }),
       error ? jsx('p', { role: 'alert', children: error }) : null,
     ],
   });

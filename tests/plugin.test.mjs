@@ -22,7 +22,8 @@ async function loadArtifact() {
     this.setExport('useState', (value) => [value, () => {}]);
     this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
   }, { context });
-  const sdk = new SyntheticModule(['Button', 'Input', 'Switch'], function () {
+  const sdk = new SyntheticModule(['Button', 'Input', 'Switch', 'host'], function () {
+    this.setExport('host', { agents: async () => ({ agents: [] }) });
     this.setExport('Button', 'button');
     this.setExport('Input', 'input');
     this.setExport('Switch', 'input');

@@ -148,7 +148,8 @@ HDES preserves native chat actions and updates the displayed details when Hermes
 Machine names are shown only when Hermes supplies them; HDES does not infer machine identity.
 Unpinned rows and classic layouts remain unchanged, and unloading HDES restores the native labels.
 Enable **Show agent logo instead of name** to replace the name with the matching agent's current sidebar artwork.
-The option is off by default and requires **Show agent on pinned chats**.
+The option is off by default and works independently of **Show agent on pinned chats**.
+Renamed agents are matched through the native agent roster while preserving their machine scope.
 The logo retains the agent name as its tooltip and accessible label; the machine remains independently configurable.
 When matching sidebar artwork is absent or ambiguous, HDES keeps the name rather than showing another machine's agent logo.
 
