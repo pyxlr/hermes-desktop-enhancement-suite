@@ -9,6 +9,7 @@ import { PinnedChatDetailsSettings } from './pinned-chat-details-settings.js';
 import { SessionProjectDropSettings } from './session-project-drop-settings.js';
 import { TabTypographySettings } from './tab-typography-settings.js';
 import { InboxSettings } from './inbox-settings.js';
+import { SidebarSpacingSettings } from './sidebar-spacing-settings.js';
 
 function NavigationSettings({ navigation }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
@@ -78,7 +79,7 @@ const hint = (text) => jsx('p', {
   className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
 });
 
-export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox }) {
+export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing }) {
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
@@ -108,6 +109,7 @@ export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedD
         ] }),
         jsxs(SettingsGroup, { id: 'hdes-chats-sidebar', title: 'Chats Sidebar', children: [
           jsx(InboxSettings, { inbox }),
+          jsx(SidebarSpacingSettings, { sidebarSpacing }),
           jsx(SessionGestureSettings, { shiftPin }), jsx(ChatNewIconSettings, { newChatIcon }),
           jsx(PinnedChatDetailsSettings, { pinnedDetails }),
           jsx(SessionProjectDropSettings, { sessionProjectDrop }),

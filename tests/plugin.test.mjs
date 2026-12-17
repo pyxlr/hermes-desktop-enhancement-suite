@@ -134,8 +134,10 @@ test('built artifact registers a renderable settings page without extra capabili
     walk(node.props?.children);
   };
   walk(expand(tree));
-  assert.deepEqual(applyNames, ['Apply', 'Apply hover settings', 'Apply Tab font size (px)', 'Apply Tab font weight']);
-  assert.equal(cleanups.length, 10);
+  assert.deepEqual(applyNames, ['Apply', 'Apply hover settings', 'Apply Sidebar padding per side (px)', 'Apply Project chat indentation (px)', 'Apply Tab font size (px)', 'Apply Tab font weight']);
+  assert.match(chats, /Sidebar padding per side/);
+  assert.match(chats, /Project chat indentation/);
+  assert.equal(cleanups.length, 11);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

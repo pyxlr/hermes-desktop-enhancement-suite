@@ -24,6 +24,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Drag chats into projects | Moves a sidebar chat dropped on a project folder of its agent through the native Move to project action | Disabled |
 | Tab bar text | Independently sets the font size and weight of tab titles | Hermes default |
 | Dynamic Inbox | Verified working chats, Settle, Undo and Snooze above the native sidebar lists | Disabled |
+| Chats sidebar spacing | Independently sets the content padding per side and project chat indentation | Hermes default |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -84,6 +85,14 @@ Enable HDES and configure it as described above.
 > A Windows Desktop connected to WSL does not load plugins from the WSL backend's filesystem.
 
 ## Usage
+
+### Adjust chats sidebar spacing
+
+Under **Chats Sidebar > Chats sidebar spacing**, set **Sidebar padding per side (px)** to change both outer content edges of the Portal chats sidebar.
+Set **Project chat indentation (px)** to change the extra indentation of chats inside a project folder without changing other hierarchy levels.
+Both values accept 0–48 px, including decimal commas, and are saved independently after **Apply**.
+Leave a field blank or choose its **Hermes default** button to restore native spacing.
+These options do not require Dynamic Inbox to be enabled and do not change its admission or attention behavior.
 
 ### Adjust navigation spacing
 

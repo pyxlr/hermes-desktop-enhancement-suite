@@ -22,6 +22,13 @@ Any injected styles, attributes, subscriptions, or observers must have explicit 
 Keep layout behavior independent of color themes unless the feature explicitly changes colors.
 Use the host's theme tokens instead of hardcoded colors.
 
+### Chats sidebar spacing
+
+`src/features/sidebar-spacing.js` owns the two independent Portal sidebar spacing preferences.
+Its disposable stylesheet overrides the native gutter on `.portal-sidebar` and padding only on `.portal-project-chats`, leaving other hierarchy levels and the classic shell unchanged.
+Unset values produce no overrides; validated writes are applied only after exact storage readback.
+`src/sidebar-spacing-settings.js` exposes the fields in Chats Sidebar with separate errors and resets.
+
 ### Inbox
 
 `src/features/inbox/controller.js` owns opt-in persistence and the entire Inbox lifetime.
