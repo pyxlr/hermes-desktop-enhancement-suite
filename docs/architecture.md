@@ -51,6 +51,28 @@ Verified cases for chat-entry spacing:
 - A delayed HTTP-response regression test verifies completed replacement documents on navigation, reload and subsequent navigation without assertion or whole-test retries.
 - These are isolated browser proofs, not live Electron activation or installation checks.
 
+Acceptance evidence from the integrated build:
+
+| Case | Executed proof | Result |
+| --- | --- | --- |
+| Missing preference | Controller starts without writes or CSS overrides; native CSS geometry provides the baseline | Passed |
+| Visible changes and bounds | Native CSS at 280/380 px compares 0, 12.5 and 48 px; generated-artifact forms apply decimal commas | Passed |
+| Reload persistence | Actual page reload restores the field and padded virtualized row height from localStorage | Passed |
+| Invalid input | Rendered form rejects -1, 49, Infinity, NaN, exponent notation, trailing units and whitespace; saved value and measured row height remain unchanged | Passed |
+| Error accessibility and recovery | Invalid draft remains editable; aria-invalid and described error belong only to rowSpacing; a valid submission removes the error | Passed |
+| Corrupt storage and failed writes | Controller falls back per field and refuses unverified writes | Passed |
+| Long and selected titles | Native CSS preserves ellipsis, title width/font, row height, selection fill and action alignment at both widths | Passed |
+| Clicks and scrolling | Native CSS last-row click and scroll assertions; actual host 200-row WindowedRows reaches and clicks row 199 at 48 px and remains reachable at 0 px | Passed |
+| Unrelated UI and cleanup | Outside/classic geometry remains unchanged; independent field resets and disposal restore baseline geometry | Passed |
+| Visual fixture inspection | Default and 48 px screenshots show a readable spacing field, separate Apply/reset controls, single-line truncated titles and a visible scrollbar | Passed in isolated fixture |
+
+`npm run verify` with explicit `HERMES_SOURCE_ROOT` and `CHROME_BIN` passes 156 tests with zero failures or skips.
+Three fresh runs of `tests/sidebar-spacing-browser.mjs` pass without whole-test retries after the additional invalid-input assertions.
+The browser fixture uses the generated integrated artifact, real React, native Portal CSS and the host virtualizer, but substitutes native HTML elements for SDK controls and synthetic row content.
+The screenshot check therefore does not establish production SDK styling or live Electron activation.
+Physical pointer gestures, nested branch geometry, compact/touch layouts and Windows/WSL installation remain unverified by this QA phase.
+The downstream installation task must verify installed artifact identity and live activation separately.
+
 ### Chat age typography
 
 `src/features/chat-age-typography.js` owns `chat-age-font-weight.v1` through plugin-scoped `ctx.storage`.

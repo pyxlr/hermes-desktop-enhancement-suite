@@ -22,6 +22,21 @@ try {
   await applySpacing('12,5');
   assert.deepEqual(await heights(), { ...baseline, height: baseline.height + 12.5 });
   assert.equal(await browser.evaluate(`localStorage.getItem('hermes.plugin.hdes.chat-row-spacing.v1')`), '12.5');
+  for (const invalid of ['-1', '49', 'Infinity', 'NaN', '1e1', '12px', ' ']) {
+    await applySpacing(invalid);
+    assert.deepEqual(await heights(), { ...baseline, height: baseline.height + 12.5 });
+    assert.equal(await browser.evaluate(`localStorage.getItem('hermes.plugin.hdes.chat-row-spacing.v1')`), '12.5');
+    assert.deepEqual(await browser.evaluate(`(() => {
+      const input=[...document.querySelectorAll('label')].find(el=>el.textContent===${JSON.stringify(spacingLabel)}).querySelector('input');
+      return {draft:input.value, invalid:input.getAttribute('aria-invalid'),
+        described:input.getAttribute('aria-describedby').split(' ').includes('hdes-sidebar-rowSpacing-error'),
+        error:document.getElementById('hdes-sidebar-rowSpacing-error').textContent,
+        siblings:['padding','indent'].map(field=>Boolean(document.getElementById('hdes-sidebar-'+field+'-error')))};
+    })()`), { draft: invalid, invalid: 'true', described: true,
+      error: 'Enter a spacing between 0 and 48 px.', siblings: [false, false] });
+  }
+  await applySpacing('12,5');
+  assert.equal(await browser.evaluate(`document.getElementById('hdes-sidebar-rowSpacing-error')`), null);
   await browser.evaluate(`(() => {const input=[...document.querySelectorAll('label')].find(el=>el.textContent===${JSON.stringify(spacingLabel)}).querySelector('input');input.focus();})()`);
   await browser.call('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await browser.call('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
