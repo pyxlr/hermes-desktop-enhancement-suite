@@ -8,7 +8,7 @@ import { host as host2 } from "@hermes/plugin-sdk";
 var PLUGIN_ID = "hdes";
 var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
 var PLUGIN_VERSION = "0.1.0";
-var PLUGIN_BUILD = "efde9fe88494166be9abfe05f92035ad071c50bb";
+var PLUGIN_BUILD = "88c45a321257dad4dadc0228087de2c86be2d89c";
 
 // src/settings.js
 import { jsxs as jsxs12, jsx as jsx14 } from "react/jsx-runtime";
@@ -5566,15 +5566,27 @@ var FIELDS8 = {
   weight: { key: PROJECT_FONT_WEIGHT_KEY, parse: parseFontWeight, name: "project name font weight" },
   color: { key: PROJECT_FONT_COLOR_KEY, parse: parseProjectFontColor, name: "project name font color" }
 };
+function projectTypographyCSS({ size, weight, color }) {
+  const rules = [
+    size === null ? "" : `font-size: ${size}px; line-height: normal;`,
+    weight === null ? "" : `font-weight: ${weight};`,
+    color === null ? "" : `color: ${color};`
+  ].filter(Boolean).join(" ");
+  return rules ? `.portal-sidebar .portal-project-row .portal-project-name { ${rules} }` : "";
+}
 function createProjectTypography(ctx) {
   const values = { size: null, weight: null, color: null };
   let errors = { size: "", weight: "", color: "" };
   let disposed = false;
+  let style;
   let snapshot = { ...values };
   const listeners = /* @__PURE__ */ new Set();
   const publish = () => {
     snapshot = { ...values };
     for (const listener of listeners) listener();
+  };
+  const apply = () => {
+    if (style) style.textContent = projectTypographyCSS(values);
   };
   for (const [field, { key, parse, name }] of Object.entries(FIELDS8)) {
     try {
@@ -5591,6 +5603,13 @@ function createProjectTypography(ctx) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    mount(document2) {
+      if (disposed || style) return;
+      style = document2.createElement("style");
+      style.setAttribute("data-hdes", "project-typography");
+      apply();
+      document2.head.appendChild(style);
+    },
     set(field, value) {
       if (disposed) return false;
       const { key, parse, name } = FIELDS8[field];
@@ -5602,6 +5621,7 @@ function createProjectTypography(ctx) {
         }
         values[field] = next;
         errors = { ...errors, [field]: "" };
+        apply();
         publish();
         return true;
       } catch (failure) {
@@ -5612,6 +5632,8 @@ function createProjectTypography(ctx) {
     },
     dispose() {
       disposed = true;
+      style?.remove();
+      style = void 0;
       listeners.clear();
     }
   };
@@ -5726,6 +5748,7 @@ var plugin_default = {
     projectIconColor.mount(document);
     const projectTypography = createProjectTypography(ctx);
     ctx.onDispose(() => projectTypography.dispose());
+    projectTypography.mount(document);
     const chatAgeTypography = createChatAgeTypography(ctx);
     ctx.onDispose(() => chatAgeTypography.dispose());
     chatAgeTypography.mount(document);
