@@ -1,5 +1,6 @@
 function parseNumber(value, pattern, message) {
   if (value === null || value === '') return null;
+  if (typeof value !== 'string' && typeof value !== 'number') throw new Error(message);
   const text = String(value).trim().replace(',', '.');
   if (!pattern.test(text)) throw new Error(message);
   return Number(text);

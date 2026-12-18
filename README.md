@@ -27,6 +27,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Dynamic Inbox | Verified working chats, Settle, Undo and Snooze above the native sidebar lists | Disabled |
 | Chats sidebar spacing | Independently sets content padding, project chat indentation and extra vertical spacing between chat entries | Hermes default |
 | Default project folder icon color | Sets a fallback for project icons without an individual color | Disabled |
+| Chat age font weight | Changes only the age after native Portal chat titles | Hermes default |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -96,6 +97,14 @@ Under **Chats Sidebar > Default project folder icon color**, optionally choose a
 Individual project colors always take priority; the plugin does not modify project data.
 Disabling the switch restores native colors while preserving the selection.
 Choose **Hermes default** to disable the override and clear the selected color.
+
+### Adjust chat age font weight
+
+Under **Chats Sidebar > Chat age font weight**, choose **Hermes default** or a weight from **100** to **900** in steps of 100.
+The selection applies immediately and persists locally through the existing plugin settings storage.
+Only age labels after native Portal chat titles change; titles, agent labels, live status and other sidebar elements retain their typography.
+Missing or invalid stored values use the native weight without rewriting existing preferences.
+Choose **Hermes default** to restore the native weight; disabling HDES also removes the override while retaining the selection.
 
 ### Adjust chats sidebar spacing
 

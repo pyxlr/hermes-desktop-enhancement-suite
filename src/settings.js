@@ -13,6 +13,7 @@ import { InboxSettings } from './inbox-settings.js';
 import { SidebarSpacingSettings } from './sidebar-spacing-settings.js';
 import { ProjectIconColorSettings } from './project-icon-color-settings.js';
 import { ProjectTypographySettings } from './project-typography-settings.js';
+import { ChatAgeTypographySettings } from './chat-age-typography-settings.js';
 
 function NavigationSettings({ navigation }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
@@ -82,7 +83,7 @@ const hint = (text) => jsx('p', {
   className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
 });
 
-export function SettingsPage({ navigation, navigationTypography, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor, projectTypography }) {
+export function SettingsPage({ navigation, navigationTypography, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor, projectTypography, chatAgeTypography }) {
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
@@ -114,6 +115,7 @@ export function SettingsPage({ navigation, navigationTypography, hover, shiftPin
         jsxs(SettingsGroup, { id: 'hdes-chats-sidebar', title: 'Chats Sidebar', children: [
           jsx(InboxSettings, { inbox }),
           jsx(SidebarSpacingSettings, { sidebarSpacing }),
+          jsx(ChatAgeTypographySettings, { chatAgeTypography }),
           jsx(ProjectIconColorSettings, { projectIconColor }),
           jsx(ProjectTypographySettings, { projectTypography }),
           jsx(SessionGestureSettings, { shiftPin }), jsx(ChatNewIconSettings, { newChatIcon }),

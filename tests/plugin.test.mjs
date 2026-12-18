@@ -24,13 +24,14 @@ async function loadArtifact() {
     this.setExport('useState', (value) => [value, () => {}]);
     this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
   }, { context });
-  const sdk = new SyntheticModule(['Button', 'Input', 'Switch', 'host', 'queryClient', 'useValue'], function () {
+  const sdk = new SyntheticModule(['Button', 'Input', 'Switch', 'host', 'queryClient', 'useValue', 'Select', 'SelectTrigger', 'SelectValue', 'SelectContent', 'SelectItem'], function () {
     this.setExport('queryClient', {});
     this.setExport('useValue', atom => atom?.get());
     this.setExport('host', { agents: async () => ({ agents: [] }) });
     this.setExport('Button', 'button');
     this.setExport('Input', 'input');
     this.setExport('Switch', 'input');
+    for (const name of ['Select', 'SelectTrigger', 'SelectValue', 'SelectContent', 'SelectItem']) this.setExport(name, name);
   }, { context });
   const module = new SourceTextModule(code, { context });
   await module.link((specifier) => {
@@ -144,7 +145,14 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.match(chats, /Project name font size \(px\)/);
   assert.match(chats, /Project name font weight/);
   assert.match(chats, /Project name font color/);
-  assert.equal(cleanups.length, 14);
+  assert.match(chats, /Chat age font weight/);
+  assert.doesNotMatch(left, /Chat age font weight/);
+  assert.equal((rendered.match(/"aria-labelledby":"hdes-chat-age-label"/g) ?? []).length, 1);
+  assert.equal((chats.match(/"type":"SelectItem"/g) ?? []).length, 10);
+  assert.match(chats, /"value":"default"/);
+  assert.match(chats, /"value":"900"/);
+  assert.match(chats, /Hermes default/);
+  assert.equal(cleanups.length, 15);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

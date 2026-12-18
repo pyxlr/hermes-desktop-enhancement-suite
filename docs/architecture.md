@@ -51,6 +51,20 @@ Verified cases for chat-entry spacing:
 - A delayed HTTP-response regression test verifies completed replacement documents on navigation, reload and subsequent navigation without assertion or whole-test retries.
 - These are isolated browser proofs, not live Electron activation or installation checks.
 
+### Chat age typography
+
+`src/features/chat-age-typography.js` owns `chat-age-font-weight.v1` through plugin-scoped `ctx.storage`.
+It reuses the tab typography validator for numeric weights from 100 to 900 in steps of 100.
+The parser rejects non-string/non-number values before conversion to prevent corrupt arrays from becoming valid weights.
+A null value produces no CSS override, so absence and corrupt storage retain the host's native typography without startup writes.
+The disposable stylesheet targets only `.portal-sidebar .portal-session-meta time`, matching the age node in native `simplified-session-list.tsx`.
+Agent labels and live status are siblings, not targets; classic, Inbox, group-chat and unrelated time elements remain unchanged.
+`src/chat-age-typography-settings.js` uses the public SDK Select components in Chats Sidebar and applies each selection only after exact storage readback.
+Controller tests cover supported weights, absence, invalid input, corrupt storage, failed writes, reload and disposal.
+`tests/chat-age-typography-browser.mjs` exercises the generated artifact with native Portal CSS, real React and Radix Select, checking isolated weight changes, long-title ellipsis and fixed row height at 280 and 380 px.
+Run it against the isolated navigation fixture with `node tests/chat-age-typography-browser.mjs http://127.0.0.1:8766`.
+The fixture substitutes SDK control wrappers and synthetic row content; it does not prove live Electron activation or installation.
+
 ### Inbox
 
 `src/features/inbox/controller.js` owns opt-in persistence and the entire Inbox lifetime.

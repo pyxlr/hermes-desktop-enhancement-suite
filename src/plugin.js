@@ -17,6 +17,7 @@ import { createDynamicInbox } from './features/inbox/controller.js';
 import { createSidebarSpacing } from './features/sidebar-spacing.js';
 import { createProjectIconColor } from './features/project-icon-color.js';
 import { createProjectTypography } from './features/project-typography.js';
+import { createChatAgeTypography } from './features/chat-age-typography.js';
 
 export default {
   id: PLUGIN_ID,
@@ -64,11 +65,14 @@ export default {
     projectIconColor.mount(document);
     const projectTypography = createProjectTypography(ctx);
     ctx.onDispose(() => projectTypography.dispose());
+    const chatAgeTypography = createChatAgeTypography(ctx);
+    ctx.onDispose(() => chatAgeTypography.dispose());
+    chatAgeTypography.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
       render: () => jsx(SettingsPage, {
-        navigation, navigationTypography, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor, projectTypography,
+        navigation, navigationTypography, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor, projectTypography, chatAgeTypography,
       }),
     });
     startFeatures(ctx, features);
