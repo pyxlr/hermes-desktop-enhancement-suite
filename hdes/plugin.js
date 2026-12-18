@@ -8,7 +8,7 @@ import { host as host2 } from "@hermes/plugin-sdk";
 var PLUGIN_ID = "hdes";
 var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
 var PLUGIN_VERSION = "0.1.0";
-var PLUGIN_BUILD = "1947658a2abd0c3e35257eeda6d714474768b53a";
+var PLUGIN_BUILD = "efde9fe88494166be9abfe05f92035ad071c50bb";
 
 // src/settings.js
 import { jsxs as jsxs12, jsx as jsx14 } from "react/jsx-runtime";
