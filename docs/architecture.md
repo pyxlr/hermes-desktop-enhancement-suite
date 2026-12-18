@@ -22,6 +22,16 @@ Any injected styles, attributes, subscriptions, or observers must have explicit 
 Keep layout behavior independent of color themes unless the feature explicitly changes colors.
 Use the host's theme tokens instead of hardcoded colors.
 
+### Main sidebar typography
+
+`src/features/navigation-typography.js` owns independent `navigation-font-size.v1` and `navigation-font-weight.v1` preferences.
+Its disposable stylesheet targets only `.portal-nav-row-label` inside Portal's `[data-slot='global-nav']`.
+The size override uses label-only normal line height to keep glyphs within the native navigation row.
+Icons, counts, branding, the developer rail and the classic shell retain native typography and geometry.
+`src/navigation-typography-settings.js` exposes both fields in Left Sidebar.
+Navigation and tab typography share the validators, verified persistence controller and native SDK forms without sharing keys or applied values.
+Defaults do not write storage, validation errors belong to individual fields, and failed exact readback cannot apply an override.
+
 ### Chats sidebar spacing
 
 `src/features/sidebar-spacing.js` owns the three independent Portal sidebar spacing preferences.
@@ -90,3 +100,7 @@ The fixture uses actual host rail CSS, real React, synthetic navigation content,
 The generated `host-tabs.css` carries the host design tokens, zone tab strip, and single-tab pill CSS; only the tab typography test loads it, together with restated Tailwind utilities of the tab components.
 The project drop fixture renders the host's own Radix context menu with the native session-row, project-folder and Move to project contracts.
 It is not a full Desktop E2E test.
+For the main sidebar typography check, run `node tests/navigation-typography-browser.mjs <scratch output directory>` with `CHROME_BIN` set when needed.
+This test serves the prepared fixture itself and checks rendered forms, native rail CSS, minimum and maximum sizes, independent resets, persistence, narrow settings layout and disposal.
+If the host checkout lacks dependencies, install fixture-only React, React DOM, Radix UI and TanStack React Virtual in the scratch directory and pass that directory as esbuild `nodePaths` when bundling the prepared entry.
+Do not add fixture dependencies to the shipping plugin or modify the live Desktop checkout.

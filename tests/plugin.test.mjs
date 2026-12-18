@@ -120,6 +120,9 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.match(chats, /"type":"color"/);
   assert.doesNotMatch(left, /Enable chat pin shortcuts/);
   assert.match(left, /Navigation icon spacing/);
+  assert.match(left, /Main sidebar font size/);
+  assert.match(left, /Main sidebar font weight/);
+  assert.doesNotMatch(chats, /Main sidebar font/);
   assert.match(left, /Enable hover expansion/);
   assert.equal((rendered.match(/"aria-label":"Enable chat pin shortcuts"/g) ?? []).length, 1);
   const chat = JSON.stringify(expand(groups[3]));
@@ -134,11 +137,11 @@ test('built artifact registers a renderable settings page without extra capabili
     walk(node.props?.children);
   };
   walk(expand(tree));
-  assert.deepEqual(applyNames, ['Apply', 'Apply hover settings', 'Apply Sidebar padding per side (px)', 'Apply Project chat indentation (px)', 'Apply Extra vertical spacing between chat entries (px)', 'Apply Tab font size (px)', 'Apply Tab font weight']);
+  assert.deepEqual(applyNames, ['Apply', 'Apply Main sidebar font size (px)', 'Apply Main sidebar font weight', 'Apply hover settings', 'Apply Sidebar padding per side (px)', 'Apply Project chat indentation (px)', 'Apply Extra vertical spacing between chat entries (px)', 'Apply Tab font size (px)', 'Apply Tab font weight']);
   assert.match(chats, /Sidebar padding per side/);
   assert.match(chats, /Project chat indentation/);
   assert.match(chats, /Individual colors always take priority/);
-  assert.equal(cleanups.length, 12);
+  assert.equal(cleanups.length, 13);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 

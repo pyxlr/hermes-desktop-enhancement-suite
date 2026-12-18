@@ -22,6 +22,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | New chat header control | Combines New chat with the native agent picker on its right when multiple agents are available | Disabled |
 | Pinned chat details | Independently shows agent and machine labels, with optional native agent artwork | Labels enabled; artwork disabled |
 | Drag chats into projects | Moves a sidebar chat dropped on a project folder of its agent through the native Move to project action | Disabled |
+| Main sidebar text | Independently sets font size and weight of main navigation labels | Hermes default |
 | Tab bar text | Independently sets the font size and weight of tab titles | Hermes default |
 | Dynamic Inbox | Verified working chats, Settle, Undo and Snooze above the native sidebar lists | Disabled |
 | Chats sidebar spacing | Independently sets content padding, project chat indentation and extra vertical spacing between chat entries | Hermes default |
@@ -113,6 +114,17 @@ Start with **4 px** for a compact rail.
 The value is extra padding around the unchanged icon button, not the full distance from the glyph to the rail edge.
 Choose **Hermes default** to restore native geometry.
 Native window controls can impose a minimum rail width, particularly on macOS.
+
+### Adjust main sidebar text
+
+Under **Left Sidebar > Main sidebar text**, set **Main sidebar font size (px)** from 8 to 20 or **Main sidebar font weight** from 100 to 900 in steps of 100, then choose its **Apply** button.
+Sizes accept decimal commas.
+Each value applies immediately and is saved independently in plugin-scoped storage.
+Leave a field blank or choose its **Hermes default** button to restore only that value.
+Both fields start with native defaults, and invalid input leaves the applied typography unchanged.
+Only the redesigned main navigation labels change, including plugin navigation entries.
+Icons, unread counts, the Hermes brand, Chats Sidebar and classic shell remain unchanged.
+Large sizes may truncate long labels earlier; disabling or reloading HDES removes the stylesheet.
 
 ### Expand navigation on hover
 

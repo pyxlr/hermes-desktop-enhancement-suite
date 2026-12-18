@@ -4,6 +4,7 @@ import { PLUGIN_ID, PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_BUILD } from './metadata
 import { SettingsPage } from './settings.js';
 import { features } from './features/index.js';
 import { startFeatures } from './runtime.js';
+import { createNavigationTypography } from './features/navigation-typography.js';
 import { createNavigationSpacing } from './features/navigation-spacing.js';
 import { createNavigationHover } from './features/navigation-hover.js';
 import { mountNavigationPin } from './features/navigation-pin.js';
@@ -29,6 +30,9 @@ export default {
     const navigation = createNavigationSpacing(ctx);
     ctx.onDispose(() => navigation.dispose());
     navigation.mount(document);
+    const navigationTypography = createNavigationTypography(ctx);
+    ctx.onDispose(() => navigationTypography.dispose());
+    navigationTypography.mount(document);
     const hover = createNavigationHover(ctx);
     ctx.onDispose(() => hover.dispose());
     hover.mount(document);
@@ -61,7 +65,7 @@ export default {
       id: 'settings',
       title: 'HDES',
       render: () => jsx(SettingsPage, {
-        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor,
+        navigation, navigationTypography, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor,
       }),
     });
     startFeatures(ctx, features);

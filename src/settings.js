@@ -2,6 +2,7 @@ import { jsxs, jsx } from 'react/jsx-runtime';
 import { PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_BUILD } from './metadata.js';
 import { useState, useSyncExternalStore } from 'react';
 import { Button, Input } from '@hermes/plugin-sdk';
+import { NavigationTypographySettings } from './navigation-typography-settings.js';
 import { HoverSettings } from './hover-settings.js';
 import { SessionGestureSettings } from './session-gesture-settings.js';
 import { ChatNewIconSettings } from './chat-new-icon-settings.js';
@@ -80,7 +81,7 @@ const hint = (text) => jsx('p', {
   className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
 });
 
-export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor }) {
+export function SettingsPage({ navigation, navigationTypography, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor }) {
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
@@ -106,7 +107,8 @@ export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedD
         jsx(SettingsGroup, { id: 'hdes-general', title: 'General', children:
           hint('No settings for this area yet.') }),
         jsxs(SettingsGroup, { id: 'hdes-left-sidebar', title: 'Left Sidebar', children: [
-          jsx(NavigationSettings, { navigation }), jsx(HoverSettings, { hover }),
+          jsx(NavigationSettings, { navigation }),
+          jsx(NavigationTypographySettings, { navigationTypography }), jsx(HoverSettings, { hover }),
         ] }),
         jsxs(SettingsGroup, { id: 'hdes-chats-sidebar', title: 'Chats Sidebar', children: [
           jsx(InboxSettings, { inbox }),
