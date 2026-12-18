@@ -14,6 +14,7 @@ import { createSessionProjectDrop } from './features/session-project-drop.js';
 import { createTabTypography } from './features/tab-typography.js';
 import { createDynamicInbox } from './features/inbox/controller.js';
 import { createSidebarSpacing } from './features/sidebar-spacing.js';
+import { createProjectIconColor } from './features/project-icon-color.js';
 
 export default {
   id: PLUGIN_ID,
@@ -53,11 +54,14 @@ export default {
     const sidebarSpacing = createSidebarSpacing(ctx);
     ctx.onDispose(() => sidebarSpacing.dispose());
     sidebarSpacing.mount(document);
+    const projectIconColor = createProjectIconColor(ctx);
+    ctx.onDispose(() => projectIconColor.dispose());
+    projectIconColor.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
       render: () => jsx(SettingsPage, {
-        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing,
+        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor,
       }),
     });
     startFeatures(ctx, features);

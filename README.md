@@ -25,6 +25,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Tab bar text | Independently sets the font size and weight of tab titles | Hermes default |
 | Dynamic Inbox | Verified working chats, Settle, Undo and Snooze above the native sidebar lists | Disabled |
 | Chats sidebar spacing | Independently sets content padding, project chat indentation and extra vertical spacing between chat entries | Hermes default |
+| Default project folder icon color | Sets a fallback for project icons without an individual color | Disabled |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -85,6 +86,15 @@ Enable HDES and configure it as described above.
 > A Windows Desktop connected to WSL does not load plugins from the WSL backend's filesystem.
 
 ## Usage
+
+### Set project folder icon color
+
+To set an individual color, right-click a project folder in the Chats sidebar or open its **⋯** menu, then choose **Appearance** and a color.
+Hermes owns and persists those per-project choices.
+Under **Chats Sidebar > Default project folder icon color**, optionally choose a fallback color for projects without an individual color.
+Individual project colors always take priority; the plugin does not modify project data.
+Disabling the switch restores native colors while preserving the selection.
+Choose **Hermes default** to disable the override and clear the selected color.
 
 ### Adjust chats sidebar spacing
 

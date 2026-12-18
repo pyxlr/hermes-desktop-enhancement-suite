@@ -137,7 +137,8 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.deepEqual(applyNames, ['Apply', 'Apply hover settings', 'Apply Sidebar padding per side (px)', 'Apply Project chat indentation (px)', 'Apply Extra vertical spacing between chat entries (px)', 'Apply Tab font size (px)', 'Apply Tab font weight']);
   assert.match(chats, /Sidebar padding per side/);
   assert.match(chats, /Project chat indentation/);
-  assert.equal(cleanups.length, 11);
+  assert.match(chats, /Individual colors always take priority/);
+  assert.equal(cleanups.length, 12);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
 });
 
