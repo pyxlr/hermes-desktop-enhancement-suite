@@ -65,6 +65,7 @@ export default {
     projectIconColor.mount(document);
     const projectTypography = createProjectTypography(ctx);
     ctx.onDispose(() => projectTypography.dispose());
+    projectTypography.mount(document);
     const chatAgeTypography = createChatAgeTypography(ctx);
     ctx.onDispose(() => chatAgeTypography.dispose());
     chatAgeTypography.mount(document);
