@@ -8,7 +8,7 @@ import { host as host2 } from "@hermes/plugin-sdk";
 var PLUGIN_ID = "hdes";
 var PLUGIN_NAME = "Hermes Desktop Enhancement Suite";
 var PLUGIN_VERSION = "0.1.0";
-var PLUGIN_BUILD = "dd07ce4a38086ba07f0523a4ac61e518a9cd6e44";
+var PLUGIN_BUILD = "42e761d3fa99be608833c2f946a87e7be366a06b";
 
 // src/settings.js
 import { jsxs as jsxs9, jsx as jsx9 } from "react/jsx-runtime";
@@ -313,7 +313,8 @@ import { useState as useState3, useSyncExternalStore as useSyncExternalStore8 } 
 import { Button as Button4, Input as Input4 } from "@hermes/plugin-sdk";
 var FIELDS2 = [
   { field: "padding", label: "Sidebar padding per side (px)", inputMode: "decimal" },
-  { field: "indent", label: "Project chat indentation (px)", inputMode: "decimal" }
+  { field: "indent", label: "Project chat indentation (px)", inputMode: "decimal" },
+  { field: "rowSpacing", label: "Extra vertical spacing between chat entries (px)", inputMode: "decimal" }
 ];
 function SidebarSpacingField({ sidebarSpacing, saved, error, field, label, inputMode }) {
   const [draft, setDraft] = useState3(null);
@@ -369,7 +370,7 @@ function SidebarSpacingSettings({ sidebarSpacing }) {
         id: "hdes-sidebar-typography-help",
         className: "text-sm",
         style: { color: "var(--ui-text-secondary)" },
-        children: "0\u201348 px. Padding changes the left and right edges of the Portal chats sidebar content. Indentation changes only chats inside project folders. Each value is saved locally and resets separately; blank uses the Hermes default. Other hierarchy levels and Inbox behavior stay unchanged."
+        children: "0\u201348 px. Padding changes the left and right edges of the Portal chats sidebar content. Indentation changes only chats inside project folders. Vertical spacing adds space around native chat entries without changing their titles or selection. Each value is saved locally and resets separately; blank uses the Hermes default. The classic sidebar and Inbox behavior stay unchanged."
       })
     ]
   });
@@ -5165,6 +5166,7 @@ html[data-hdes-dynamic-sidebar='true'] [data-hdes-dynamic-inbox-undo-progress] {
 // src/features/sidebar-spacing.js
 var SIDEBAR_PADDING_KEY = "sidebar-padding.v1";
 var PROJECT_INDENT_KEY = "project-chat-indent.v1";
+var CHAT_ROW_SPACING_KEY = "chat-row-spacing.v1";
 function parseSidebarSpacing(value) {
   if (value === null || value === "") return null;
   const text = String(value).trim().replace(",", ".");
@@ -5176,17 +5178,20 @@ function parseSidebarSpacing(value) {
 }
 var FIELDS4 = {
   padding: { key: SIDEBAR_PADDING_KEY, parse: parseSidebarSpacing, name: "sidebar padding" },
-  indent: { key: PROJECT_INDENT_KEY, parse: parseSidebarSpacing, name: "project chat indentation" }
+  indent: { key: PROJECT_INDENT_KEY, parse: parseSidebarSpacing, name: "project chat indentation" },
+  rowSpacing: { key: CHAT_ROW_SPACING_KEY, parse: parseSidebarSpacing, name: "chat entry spacing" }
 };
-function sidebarSpacingCSS({ padding, indent }) {
+function sidebarSpacingCSS({ padding, indent, rowSpacing }) {
   return [
     padding === null ? "" : `.portal-sidebar { --portal-sidebar-gutter: ${padding}px; }`,
-    indent === null ? "" : `.portal-sidebar .portal-project-chats { padding-inline-start: ${indent}px; }`
+    indent === null ? "" : `.portal-sidebar .portal-project-chats { padding-inline-start: ${indent}px; }`,
+    // Measured item padding also updates windowed rows; their virtualizer caches the list gap.
+    rowSpacing == null ? "" : `.portal-sidebar .portal-session-item { padding-block: ${rowSpacing / 2}px; }`
   ].filter(Boolean).join("\n");
 }
 function createSidebarSpacing(ctx) {
-  const values = { padding: null, indent: null };
-  let errors = { padding: "", indent: "" };
+  const values = { padding: null, indent: null, rowSpacing: null };
+  let errors = { padding: "", indent: "", rowSpacing: "" };
   let disposed = false;
   let style;
   let snapshot = { ...values };

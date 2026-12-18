@@ -29,12 +29,30 @@ const tokens = await Promise.all(['raw', 'color', 'type', 'space', 'shape', 'mot
   .map((name) => readFile(resolve(desktop, `src/app/redesign/tokens/${name}.css`), 'utf8')));
 await writeFile(resolve(out, 'host-tabs.css'), [...tokens.map((text) => text.replace(/@font-face\s*\{[^}]*\}/g, '')),
   section('/* ── Zone tab strips'), section('/* ── Chat bar and floating chat chrome')].join('\n'));
+await writeFile(resolve(out, 'host-sidebar.css'), [...tokens,
+  await readFile(resolve(desktop, 'src/app/redesign/tokens/sidebar.css'), 'utf8'),
+  await readFile(resolve(desktop, 'src/app/chat/sidebar/portal/portal-sidebar.css'), 'utf8')].join('\n'));
 await writeFile(resolve(out, 'sdk.js'), "import {createElement} from 'react'; import {QueryClient} from '@tanstack/query-core'; export const queryClient=new QueryClient(); export const useValue=a=>a?.get(); export const host={state:{},agents:async()=>window.testAgentRoster??{agents:[]},notify:(notice)=>{(window.notices??=[]).push(notice);return String(window.notices.length);}}; export const Button='button'; export const Input='input'; export const Switch=({onCheckedChange,...props})=>createElement('input',{...props,type:'checkbox',onChange:e=>onCheckedChange(e.target.checked)});\n");
 await writeFile(resolve(out, 'entry.js'), `
 import { createRoot } from 'react-dom/client';
 import { createElement } from 'react';
 import { ContextMenu } from 'radix-ui';
+import { WindowedRows } from ${JSON.stringify(resolve(desktop, 'src/app/chat/sidebar/windowed-rows.tsx'))};
 import plugin from ${JSON.stringify(resolve(repo, 'hdes/plugin.js'))};
+window.mountWindowedSidebar = (container) => {
+  const root = createRoot(container);
+  const keys = Array.from({length: 200}, (_, i) => 'windowed-' + i);
+  root.render(createElement('aside', { className: 'portal-sidebar', style: {width: '280px'} },
+    createElement('div', { id: 'windowed-scroller', style: {height: '240px', overflow: 'auto'} },
+      createElement('div', { className: 'portal-agent-sessions' },
+        createElement('div', { className: 'portal-session-list' },
+          createElement(WindowedRows, { keys, renderRow: (index) =>
+            createElement('div', { className: 'portal-session-item', 'data-session-key': keys[index] },
+              createElement('div', { className: 'portal-session-row' },
+                createElement('button', { className: 'portal-session-open', onClick: () => {window.windowedClicked=index;} },
+                  createElement('span', { className: 'portal-session-title' }, keys[index] + ' Long chat title for truncation')))) }))))));
+  return () => root.unmount();
+};
 window.mountNativeTab = (container, onPin) => {
   const root = createRoot(container);
   root.render(createElement(ContextMenu.Root, null,

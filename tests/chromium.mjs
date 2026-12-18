@@ -8,9 +8,11 @@ export async function chromium() {
   const child = spawn(executable, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--remote-debugging-pipe'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
   let serial = 0, buffer = ''
   const pending = new Map()
+  const listeners = new Set()
   const fail = error => {
     for (const entry of pending.values()) { clearTimeout(entry.timer); entry.reject(error) }
     pending.clear()
+    for (const listener of [...listeners]) listener(null, error)
   }
   child.on('error', fail)
   child.on('exit', () => fail(new Error('Chrome exited')))
@@ -19,6 +21,7 @@ export async function chromium() {
     let end
     while ((end = buffer.indexOf('\0')) >= 0) {
       const message = JSON.parse(buffer.slice(0, end)); buffer = buffer.slice(end + 1)
+      for (const listener of [...listeners]) listener(message)
       const entry = pending.get(message.id)
       if (!entry) continue
       clearTimeout(entry.timer); pending.delete(message.id)
@@ -41,6 +44,32 @@ export async function chromium() {
       return result.result.value
     }
     await call('Page.enable')
-    return { call, evaluate, close: () => { fail(new Error('Browser test ended')); child.kill('SIGKILL') } }
+    await call('Page.setLifecycleEventsEnabled', { enabled: true })
+    const changeDocument = async (method, params) => {
+      const { frameTree: { frame } } = await call('Page.getFrameTree')
+      // A command response does not mean the old execution context has been replaced.
+      let listener, timer
+      const loaded = new Promise((resolve, reject) => {
+        listener = (message, error) => {
+          if (error) return reject(error)
+          const event = message.params
+          if (message.sessionId === sessionId && message.method === 'Page.lifecycleEvent'
+              && event.name === 'load' && event.frameId === frame.id && event.loaderId !== frame.loaderId) resolve()
+        }
+        listeners.add(listener)
+        timer = setTimeout(() => reject(new Error(`CDP navigation timeout: ${method}`)), 15000)
+      })
+      try {
+        await Promise.all([loaded, call(method, params).then(result => {
+          if (result.errorText) throw new Error(result.errorText)
+        })])
+      } finally {
+        clearTimeout(timer)
+        listeners.delete(listener)
+      }
+    }
+    return { call, evaluate, navigate: url => changeDocument('Page.navigate', { url }),
+      reload: () => changeDocument('Page.reload'),
+      close: () => { fail(new Error('Browser test ended')); child.kill('SIGKILL') } }
   } catch (error) { fail(error); child.kill('SIGKILL'); throw error }
 }

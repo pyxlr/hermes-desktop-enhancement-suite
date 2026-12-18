@@ -24,10 +24,22 @@ Use the host's theme tokens instead of hardcoded colors.
 
 ### Chats sidebar spacing
 
-`src/features/sidebar-spacing.js` owns the two independent Portal sidebar spacing preferences.
+`src/features/sidebar-spacing.js` owns the three independent Portal sidebar spacing preferences.
 Its disposable stylesheet overrides the native gutter on `.portal-sidebar` and padding only on `.portal-project-chats`, leaving other hierarchy levels and the classic shell unchanged.
+Extra vertical spacing uses symmetric block padding on `.portal-session-item`, leaving the native title, row height, selection fill and centered action button unchanged.
+The native `WindowedRows` measures the padded item, so changes do not depend on its mount-time cached list gap.
 Unset values produce no overrides; validated writes are applied only after exact storage readback.
 `src/sidebar-spacing-settings.js` exposes the fields in Chats Sidebar with separate errors and resets.
+The vertical-spacing field accepts 0–48 px, including decimal commas, and retains native geometry until a value is applied.
+
+Verified cases for chat-entry spacing:
+
+- Controller tests cover unset defaults without startup writes, decimal input, bounds, corrupt values, exact storage readback, independent resets, restoration and disposal.
+- Chromium loads native Portal CSS at 280 and 380 px and checks 0, 12.5 and 48 px against baseline geometry, long-title ellipsis, selected-row styling, action alignment, last-row clicks and scrolling.
+- The generated-artifact fixture exercises real React forms, page reload with localStorage and the host's actual 200-row `WindowedRows`, including live spacing changes and scrolling to the last row.
+- Navigation and reload wait for the main frame's `load` lifecycle event with a replacement loader ID before evaluating React readiness.
+- A delayed HTTP-response regression test verifies completed replacement documents on navigation, reload and subsequent navigation without assertion or whole-test retries.
+- These are isolated browser proofs, not live Electron activation or installation checks.
 
 ### Inbox
 

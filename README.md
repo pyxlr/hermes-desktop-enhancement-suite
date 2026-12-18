@@ -24,7 +24,7 @@ It is an opt-in community plugin that uses the public Desktop Plugin SDK without
 | Drag chats into projects | Moves a sidebar chat dropped on a project folder of its agent through the native Move to project action | Disabled |
 | Tab bar text | Independently sets the font size and weight of tab titles | Hermes default |
 | Dynamic Inbox | Verified working chats, Settle, Undo and Snooze above the native sidebar lists | Disabled |
-| Chats sidebar spacing | Independently sets the content padding per side and project chat indentation | Hermes default |
+| Chats sidebar spacing | Independently sets content padding, project chat indentation and extra vertical spacing between chat entries | Hermes default |
 
 Controls live under **Settings > Plugins > HDES**.
 Preferences use plugin-scoped local storage; the sidebar pin is temporary for the current activation.
@@ -90,7 +90,9 @@ Enable HDES and configure it as described above.
 
 Under **Chats Sidebar > Chats sidebar spacing**, set **Sidebar padding per side (px)** to change both outer content edges of the Portal chats sidebar.
 Set **Project chat indentation (px)** to change the extra indentation of chats inside a project folder without changing other hierarchy levels.
-Both values accept 0–48 px, including decimal commas, and are saved independently after **Apply**.
+Set **Extra vertical spacing between chat entries (px)** to add space between native chat rows, including pinned and project chats.
+Titles, selection styling and row actions retain their native geometry; the classic sidebar stays unchanged.
+All three values accept 0–48 px, including decimal commas, and are saved independently after **Apply**.
 Leave a field blank or choose its **Hermes default** button to restore native spacing.
 These options do not require Dynamic Inbox to be enabled and do not change its admission or attention behavior.
 

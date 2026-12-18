@@ -5,6 +5,7 @@ import { Button, Input } from '@hermes/plugin-sdk';
 const FIELDS = [
   { field: 'padding', label: 'Sidebar padding per side (px)', inputMode: 'decimal' },
   { field: 'indent', label: 'Project chat indentation (px)', inputMode: 'decimal' },
+  { field: 'rowSpacing', label: 'Extra vertical spacing between chat entries (px)', inputMode: 'decimal' },
 ];
 
 function SidebarSpacingField({ sidebarSpacing, saved, error, field, label, inputMode }) {
@@ -51,7 +52,7 @@ export function SidebarSpacingSettings({ sidebarSpacing }) {
       jsx('p', {
         id: 'hdes-sidebar-typography-help', className: 'text-sm',
         style: { color: 'var(--ui-text-secondary)' },
-        children: '0–48 px. Padding changes the left and right edges of the Portal chats sidebar content. Indentation changes only chats inside project folders. Each value is saved locally and resets separately; blank uses the Hermes default. Other hierarchy levels and Inbox behavior stay unchanged.',
+        children: '0–48 px. Padding changes the left and right edges of the Portal chats sidebar content. Indentation changes only chats inside project folders. Vertical spacing adds space around native chat entries without changing their titles or selection. Each value is saved locally and resets separately; blank uses the Hermes default. The classic sidebar and Inbox behavior stay unchanged.',
       }),
     ],
   });
