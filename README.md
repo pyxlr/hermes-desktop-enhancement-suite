@@ -305,6 +305,7 @@ Review a plugin's source before enabling it.
 
 - [Hermes Desktop Plugin SDK](https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk)
 - [HDES architecture and extension rules](docs/architecture.md)
+- [Release pull requests, downloads, and repository setup](docs/releases.md)
 
 HDES is an independent community project, not an official Nous Research plugin.
 No project license has been selected yet.
