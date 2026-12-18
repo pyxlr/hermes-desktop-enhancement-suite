@@ -22,6 +22,37 @@ Any injected styles, attributes, subscriptions, or observers must have explicit 
 Keep layout behavior independent of color themes unless the feature explicitly changes colors.
 Use the host's theme tokens instead of hardcoded colors.
 
+### Chats sidebar spacing
+
+`src/features/sidebar-spacing.js` owns the three independent Portal sidebar spacing preferences.
+Its disposable stylesheet overrides the native gutter on `.portal-sidebar` and padding only on `.portal-project-chats`, leaving other hierarchy levels and the classic shell unchanged.
+Extra vertical spacing uses symmetric block padding on `.portal-session-item`, leaving the native title, row height, selection fill and centered action button unchanged.
+The native `WindowedRows` measures the padded item, so changes do not depend on its mount-time cached list gap.
+Unset values produce no overrides; validated writes are applied only after exact storage readback.
+`src/sidebar-spacing-settings.js` exposes the fields in Chats Sidebar with separate errors and resets.
+The vertical-spacing field accepts 0–48 px, including decimal commas, and retains native geometry until a value is applied.
+
+Verified cases for chat-entry spacing:
+
+- Controller tests cover unset defaults without startup writes, decimal input, bounds, corrupt values, exact storage readback, independent resets, restoration and disposal.
+- Chromium loads native Portal CSS at 280 and 380 px and checks 0, 12.5 and 48 px against baseline geometry, long-title ellipsis, selected-row styling, action alignment, last-row clicks and scrolling.
+- The generated-artifact fixture exercises real React forms, page reload with localStorage and the host's actual 200-row `WindowedRows`, including live spacing changes and scrolling to the last row.
+- Navigation and reload wait for the main frame's `load` lifecycle event with a replacement loader ID before evaluating React readiness.
+- A delayed HTTP-response regression test verifies completed replacement documents on navigation, reload and subsequent navigation without assertion or whole-test retries.
+- These are isolated browser proofs, not live Electron activation or installation checks.
+
+### Inbox
+
+`src/features/inbox/controller.js` owns opt-in persistence and the entire Inbox lifetime.
+The build appends the adapted Dynamic Sidebar modules in their existing lexical scope, preserving the admission and attention algorithms without duplicating them.
+The pinned QueryObserver vendor file remains byte-identical to the original and uses the host QueryClient.
+Original and TanStack MIT notices are embedded in the shipping artifact.
+HDES uses its own storage, DOM markers, events, query keys and runtime-disposal key.
+No state is migrated from other plugins; existing decisions remain in those namespaces.
+The native Portal section layout is preserved; classic Pinned/Sessions retains disclosure-dependent dynamic alignment.
+Disabling Inbox destroys the data observer and activity subscriptions as well as DOM, styles and timers.
+Cross-window reads are rebased and writes verified, but the SDK has no atomic compare-and-swap operation.
+
 ## Scope and acceptance
 
 The navigation-spacing controller is scoped to one plugin activation and shared with its settings page.
@@ -54,5 +85,8 @@ In another terminal, run:
 node tests/navigation-browser.mjs http://127.0.0.1:8766
 ```
 
+Run the other `tests/*-browser.mjs` files against the same URL, for example `node tests/session-project-drop-browser.mjs http://127.0.0.1:8766`.
 The fixture uses actual host rail CSS, real React, synthetic navigation content, and native-element substitutes for SDK controls.
+The generated `host-tabs.css` carries the host design tokens, zone tab strip, and single-tab pill CSS; only the tab typography test loads it, together with restated Tailwind utilities of the tab components.
+The project drop fixture renders the host's own Radix context menu with the native session-row, project-folder and Move to project contracts.
 It is not a full Desktop E2E test.

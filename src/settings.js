@@ -5,6 +5,12 @@ import { Button, Input } from '@hermes/plugin-sdk';
 import { HoverSettings } from './hover-settings.js';
 import { SessionGestureSettings } from './session-gesture-settings.js';
 import { ChatNewIconSettings } from './chat-new-icon-settings.js';
+import { PinnedChatDetailsSettings } from './pinned-chat-details-settings.js';
+import { SessionProjectDropSettings } from './session-project-drop-settings.js';
+import { TabTypographySettings } from './tab-typography-settings.js';
+import { InboxSettings } from './inbox-settings.js';
+import { SidebarSpacingSettings } from './sidebar-spacing-settings.js';
+import { ProjectIconColorSettings } from './project-icon-color-settings.js';
 
 function NavigationSettings({ navigation }) {
   const spacing = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot);
@@ -45,6 +51,7 @@ function NavigationSettings({ navigation }) {
           jsx(Button, { type: 'submit', children: 'Apply' }),
           jsx(Button, {
             type: 'button', variant: 'outline', children: 'Hermes default',
+            'aria-label': 'Reset navigation spacing to Hermes default',
             onClick: () => { if (navigation.set(null)) setDraft(null); },
           }),
         ],
@@ -73,7 +80,7 @@ const hint = (text) => jsx('p', {
   className: 'text-sm', style: { color: 'var(--ui-text-secondary)' }, children: text,
 });
 
-export function SettingsPage({ navigation, hover, shiftPin, newChatIcon }) {
+export function SettingsPage({ navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor }) {
   return jsxs('section', {
     className: 'h-full overflow-auto p-4',
     'aria-label': 'HDES settings',
@@ -102,10 +109,17 @@ export function SettingsPage({ navigation, hover, shiftPin, newChatIcon }) {
           jsx(NavigationSettings, { navigation }), jsx(HoverSettings, { hover }),
         ] }),
         jsxs(SettingsGroup, { id: 'hdes-chats-sidebar', title: 'Chats Sidebar', children: [
+          jsx(InboxSettings, { inbox }),
+          jsx(SidebarSpacingSettings, { sidebarSpacing }),
+          jsx(ProjectIconColorSettings, { projectIconColor }),
           jsx(SessionGestureSettings, { shiftPin }), jsx(ChatNewIconSettings, { newChatIcon }),
+          jsx(PinnedChatDetailsSettings, { pinnedDetails }),
+          jsx(SessionProjectDropSettings, { sessionProjectDrop }),
         ] }),
-        jsx(SettingsGroup, { id: 'hdes-chat', title: 'Chat', children:
-          hint('Chat tab pin shortcuts are configured in Chats Sidebar. Individual messages are unaffected.') }),
+        jsxs(SettingsGroup, { id: 'hdes-chat', title: 'Chat', children: [
+          jsx(TabTypographySettings, { tabTypography }),
+          hint('Chat tab pin shortcuts are configured in Chats Sidebar. Individual messages are unaffected.'),
+        ] }),
         jsx(SettingsGroup, { id: 'hdes-right-sidebar', title: 'Right Sidebar', children:
           hint('No settings for this area yet.') }),
       ] }),

@@ -1,4 +1,5 @@
 import { jsx } from 'react/jsx-runtime';
+import { host } from '@hermes/plugin-sdk';
 import { PLUGIN_ID, PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_BUILD } from './metadata.js';
 import { SettingsPage } from './settings.js';
 import { features } from './features/index.js';
@@ -8,6 +9,12 @@ import { createNavigationHover } from './features/navigation-hover.js';
 import { mountNavigationPin } from './features/navigation-pin.js';
 import { createSessionShiftPin } from './features/session-shift-pin.js';
 import { createChatNewIcon } from './features/chat-new-icon.js';
+import { createPinnedChatDetails } from './features/pinned-chat-details.js';
+import { createSessionProjectDrop } from './features/session-project-drop.js';
+import { createTabTypography } from './features/tab-typography.js';
+import { createDynamicInbox } from './features/inbox/controller.js';
+import { createSidebarSpacing } from './features/sidebar-spacing.js';
+import { createProjectIconColor } from './features/project-icon-color.js';
 
 export default {
   id: PLUGIN_ID,
@@ -32,10 +39,30 @@ export default {
     const newChatIcon = createChatNewIcon(ctx);
     ctx.onDispose(() => newChatIcon.dispose());
     newChatIcon.mount(document);
+    const pinnedDetails = createPinnedChatDetails(ctx, host);
+    ctx.onDispose(() => pinnedDetails.dispose());
+    pinnedDetails.mount(document);
+    const sessionProjectDrop = createSessionProjectDrop(ctx, host);
+    ctx.onDispose(() => sessionProjectDrop.dispose());
+    sessionProjectDrop.mount(document);
+    const tabTypography = createTabTypography(ctx);
+    ctx.onDispose(() => tabTypography.dispose());
+    tabTypography.mount(document);
+    const inbox = createDynamicInbox(ctx);
+    ctx.onDispose(() => inbox.dispose());
+    inbox.mount(document);
+    const sidebarSpacing = createSidebarSpacing(ctx);
+    ctx.onDispose(() => sidebarSpacing.dispose());
+    sidebarSpacing.mount(document);
+    const projectIconColor = createProjectIconColor(ctx);
+    ctx.onDispose(() => projectIconColor.dispose());
+    projectIconColor.mount(document);
     ctx.registerSettingsPage({
       id: 'settings',
       title: 'HDES',
-      render: () => jsx(SettingsPage, { navigation, hover, shiftPin, newChatIcon }),
+      render: () => jsx(SettingsPage, {
+        navigation, hover, shiftPin, newChatIcon, pinnedDetails, sessionProjectDrop, tabTypography, inbox, sidebarSpacing, projectIconColor,
+      }),
     });
     startFeatures(ctx, features);
   },

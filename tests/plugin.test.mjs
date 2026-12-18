@@ -9,7 +9,7 @@ async function loadArtifact() {
   const code = await readFile(new URL('../hdes/plugin.js', import.meta.url), 'utf8');
   const context = createContext({ document: {
     querySelector: () => null,
-    documentElement: { dataset: { shell: 'portal' } },
+    documentElement: { dataset: { shell: 'portal' }, removeAttribute() {} },
     createElement: () => ({ setAttribute() {}, remove() {} }),
     head: { appendChild() {} },
   } });
@@ -18,11 +18,16 @@ async function loadArtifact() {
     this.setExport('jsx', element);
     this.setExport('jsxs', element);
   }, { context });
-  const hooks = new SyntheticModule(['useState', 'useSyncExternalStore'], function () {
+  const hooks = new SyntheticModule(['useState', 'useSyncExternalStore', 'useEffect', 'useRef'], function () {
+    this.setExport('useEffect', () => {});
+    this.setExport('useRef', () => ({ current: null }));
     this.setExport('useState', (value) => [value, () => {}]);
     this.setExport('useSyncExternalStore', (_subscribe, snapshot) => snapshot());
   }, { context });
-  const sdk = new SyntheticModule(['Button', 'Input', 'Switch'], function () {
+  const sdk = new SyntheticModule(['Button', 'Input', 'Switch', 'host', 'queryClient', 'useValue'], function () {
+    this.setExport('queryClient', {});
+    this.setExport('useValue', atom => atom?.get());
+    this.setExport('host', { agents: async () => ({ agents: [] }) });
     this.setExport('Button', 'button');
     this.setExport('Input', 'input');
     this.setExport('Switch', 'input');
@@ -37,10 +42,10 @@ async function loadArtifact() {
   return module.namespace.default;
 }
 
-function fixture() {
+function fixture(saved = {}) {
   const pages = [];
   const cleanups = [];
-  const storage = new Map();
+  const storage = new Map(Object.entries(saved));
   return {
     pages,
     cleanups,
@@ -50,6 +55,7 @@ function fixture() {
         set: (key, value) => storage.set(key, value),
       },
       registerSettingsPage(page) { pages.push(page); },
+      register() {},
       onDispose(cleanup) { cleanups.push(cleanup); },
     },
   };
@@ -100,15 +106,71 @@ test('built artifact registers a renderable settings page without extra capabili
   assert.equal(details.props.children[3].props.style.overflowWrap, 'anywhere');
   assert.doesNotMatch(general, /Enable chat pin shortcuts/);
   assert.match(chats, /Enable chat pin shortcuts/);
+  assert.match(chats, /Enable Dynamic Inbox/);
+  assert.doesNotMatch(left, /Enable Dynamic Inbox/);
+  assert.equal((rendered.match(/"aria-label":"Enable Dynamic Inbox"/g) ?? []).length, 1);
   assert.match(chats, /Show new chat as a header icon/);
+  assert.match(chats, /Show agent on pinned chats/);
+  assert.match(chats, /Show machine on pinned chats/);
+  assert.match(chats, /Show agent logo instead of name/);
+  assert.match(chats, /Drag chats into project folders/);
+  assert.doesNotMatch(left, /Drag chats into project folders/);
+  assert.equal((rendered.match(/"aria-label":"Drag chats into project folders"/g) ?? []).length, 1);
   assert.match(chats, /New chat icon background color/);
   assert.match(chats, /"type":"color"/);
   assert.doesNotMatch(left, /Enable chat pin shortcuts/);
   assert.match(left, /Navigation icon spacing/);
   assert.match(left, /Enable hover expansion/);
   assert.equal((rendered.match(/"aria-label":"Enable chat pin shortcuts"/g) ?? []).length, 1);
-  assert.equal(cleanups.length, 6);
+  const chat = JSON.stringify(expand(groups[3]));
+  assert.match(chat, /Tab font size \(px\)/);
+  assert.match(chat, /Tab font weight/);
+  assert.match(chat, /Chat tab pin shortcuts are configured in Chats Sidebar/);
+  const applyNames = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'button' && node.props.type === 'submit') applyNames.push(node.props['aria-label'] ?? node.props.children);
+    walk(node.props?.children);
+  };
+  walk(expand(tree));
+  assert.deepEqual(applyNames, ['Apply', 'Apply hover settings', 'Apply Sidebar padding per side (px)', 'Apply Project chat indentation (px)', 'Apply Extra vertical spacing between chat entries (px)', 'Apply Tab font size (px)', 'Apply Tab font weight']);
+  assert.match(chats, /Sidebar padding per side/);
+  assert.match(chats, /Project chat indentation/);
+  assert.match(chats, /Individual colors always take priority/);
+  assert.equal(cleanups.length, 12);
   for (const cleanup of cleanups) { cleanup(); cleanup(); }
+});
+
+test('a tab typography error marks and describes only its own input', async () => {
+  const plugin = await loadArtifact();
+  const { ctx, pages } = fixture({ 'tab-font-size.v1': 'huge', 'tab-font-weight.v1': 600 });
+  plugin.register(ctx);
+  const expand = (node) => {
+    if (!node || typeof node !== 'object') return node;
+    if (Array.isArray(node)) return Array.from(node, expand);
+    if (typeof node.type === 'function') return expand(node.type(node.props));
+    return { ...node, props: { ...node.props, children: expand(node.props.children) } };
+  };
+  const inputs = [];
+  const alerts = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'input' && node.props.inputMode) inputs.push(node.props);
+    if (node.props?.role === 'alert' && /^hdes-tab-/.test(node.props.id ?? '')) alerts.push(node.props);
+    walk(node.props?.children);
+  };
+  const element = pages[0].render();
+  walk(expand(element.type(element.props)));
+  const [size, weight] = inputs.filter((props) => /hdes-tab-typography-help/.test(props['aria-describedby']));
+  assert.equal(size['aria-invalid'], true);
+  assert.equal(size['aria-describedby'], 'hdes-tab-typography-help hdes-tab-size-error');
+  assert.equal(weight['aria-invalid'], false);
+  assert.equal(weight['aria-describedby'], 'hdes-tab-typography-help');
+  assert.equal(weight.value, '600');
+  assert.deepEqual(alerts.map((props) => props.id), ['hdes-tab-size-error']);
+  assert.match(alerts[0].children, /tab font size could not be read/);
 });
 
 test('built artifact fails clearly on an unsupported host', async () => {
